@@ -143,8 +143,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.018711332, y: 0.03617036, z: 0.011553217}
-  m_Center: {x: 0, y: -0.00036631105, z: 0.007843454}
+  m_Size: {x: 0.014914646, y: 0.03617036, z: 0.006779324}
+  m_Center: {x: -0.00020043342, y: -0.00036631108, z: 0.010230491}
 --- !u!1 &210385308 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
@@ -242,7 +242,7 @@ MonoBehaviour:
   topSpeed: 180
   reverseAcceleration: 4
   reverseTopSpeed: 30
-  brakeDeceleration: 14
+  brakeDeceleration: 10
   frontBrakeBias: 0.6
   handbrakeDeceleration: 10
   coastDeceleration: 1.5
@@ -251,11 +251,11 @@ MonoBehaviour:
   topSpeedTurnRadius: 45
   steerSpeed: 150
   steerReturnSpeed: 250
-  forwardGrip: 1
-  frontSidewaysGrip: 1
-  rearSidewaysGrip: 1
+  forwardGrip: 2
+  frontSidewaysGrip: 2
+  rearSidewaysGrip: 2
   handbrakeRearGrip: 0.5
-  downforce: 1.5
+  downforce: 3
   centerOfMassOffset: {x: 0, y: -0.25, z: 0}
   frontAntiRoll: 6000
   rearAntiRoll: 4000
@@ -285,6 +285,7 @@ GameObject:
   - component: {fileID: 330585545}
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
+  - component: {fileID: 330585548}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -360,11 +361,11 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.0924496, y: -0, z: -0, w: 0.99571735}
-  m_LocalPosition: {x: 0, y: 1.72, z: -4.4}
+  m_LocalPosition: {x: 11.497074, y: 3.0700002, z: 3.7899995}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 210385309}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 10.609, y: 0, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
@@ -410,6 +411,69 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &330585548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa265138f8ce4cd67bc9a4fb2ff9f085, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VehicleCamera
+  target: {fileID: 210385311}
+  distance: 6
+  height: 2.2
+  lookHeight: 1
+  lookAhead: 3
+  yawFollowRate: 4
+  velocityAlignment: 0.4
+  heightFollowRate: 8
+  baseFov: 60
+  topSpeedFovBoost: 15
+  topSpeedDistanceBoost: 0.8
+  topSpeedHeightDrop: 0.4
+  speedEffectCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  longitudinalResponse: 0.1
+  lateralResponse: 0.06
+  verticalResponse: 0.015
+  maxOffset: {x: 1, y: 0.4, z: 1.5}
+  springFrequency: 1.5
+  springDamping: 0.6
+  accelerationSmoothing: 10
+  fovPerOffset: 4
+  rollPerOffset: 3
+  shakeAngle: 0.25
+  shakeFrequency: 15
+  collisionMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  collisionRadius: 0.3
 --- !u!1 &345893089 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -2261611435334607278, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
@@ -716,9 +780,6 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
-      insertIndex: 0
-      addedObject: {fileID: 330585546}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 617831591}
@@ -1122,5 +1183,6 @@ SceneRoots:
   m_Roots:
   - {fileID: 410087041}
   - {fileID: 832575519}
+  - {fileID: 330585546}
   - {fileID: 528244519}
   - {fileID: 1823779993}

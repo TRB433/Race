@@ -73,6 +73,7 @@ public class VehicleManager : MonoBehaviour
 
     public float ForwardSpeed { get; private set; }
     public float SpeedKmh => ForwardSpeed * 3.6f;
+    public float TopSpeedKmh => topSpeed;
     public float SteerAngle => currentSteerAngle;
     public bool IsGrounded { get; private set; }
 
