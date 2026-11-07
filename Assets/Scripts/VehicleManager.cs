@@ -76,6 +76,8 @@ public class VehicleManager : MonoBehaviour
     public float TopSpeedKmh => topSpeed;
     public float SteerAngle => currentSteerAngle;
     public bool IsGrounded { get; private set; }
+    /// <summary>How hard the engine is being driven: 1 = full forward, -1 = full reverse.</summary>
+    public float DriveInput { get; private set; }
 
     private struct Wheel
     {
@@ -294,6 +296,7 @@ public class VehicleManager : MonoBehaviour
             drive = throttleInput - brakeInput;
             brake = 0f;
         }
+        DriveInput = drive;
 
         float driveAccel = 0f;
         if (drive > 0f)
