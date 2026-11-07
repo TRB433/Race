@@ -1,32 +1,390 @@
 using UnityEngine;
 using System.Collections.Generic;
+
+[RequireComponent(typeof(Rigidbody))]
 public class VehicleManager : MonoBehaviour
 {
+    public enum Drivetrain { FrontWheelDrive, RearWheelDrive, AllWheelDrive }
 
     [Header("Wheels")]
+    [Tooltip("Visual wheel meshes, in the same order as the wheel colliders.")]
     [SerializeField] private GameObject[] wheelMeshes;
+    [Tooltip("Front/rear and left/right are worked out from each collider's position on the car.")]
     [SerializeField] private WheelCollider[] wheelColliders;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [Header("Engine")]
+    [SerializeField] private Drivetrain drivetrain = Drivetrain.RearWheelDrive;
+    [Tooltip("Forward acceleration from a standstill, in m/s² (9.8 = 1g). Actual acceleration is limited by tyre grip.")]
+    [SerializeField, Min(0f)] private float acceleration = 7f;
+    [Tooltip("Acceleration multiplier across the speed range. X = current speed / top speed, Y = multiplier.")]
+    [SerializeField] private AnimationCurve accelerationCurve = new AnimationCurve(
+        new Keyframe(0f, 1f),
+        new Keyframe(0.6f, 0.75f),
+        new Keyframe(1f, 0f)
+    );
+    [Tooltip("km/h")]
+    [SerializeField, Min(1f)] private float topSpeed = 180f;
+    [Tooltip("Reverse acceleration in m/s².")]
+    [SerializeField, Min(0f)] private float reverseAcceleration = 4f;
+    [Tooltip("km/h")]
+    [SerializeField, Min(1f)] private float reverseTopSpeed = 30f;
+
+    [Header("Brakes")]
+    [Tooltip("Deceleration at full brake, in m/s².")]
+    [SerializeField, Min(0f)] private float brakeDeceleration = 14f;
+    [Tooltip("Share of braking done by the front wheels.")]
+    [SerializeField, Range(0f, 1f)] private float frontBrakeBias = 0.6f;
+    [Tooltip("Deceleration from the handbrake (rear wheels only), in m/s².")]
+    [SerializeField, Min(0f)] private float handbrakeDeceleration = 10f;
+    [Tooltip("Engine braking / rolling resistance when there is no input, in m/s².")]
+    [SerializeField, Min(0f)] private float coastDeceleration = 1.5f;
+    [Tooltip("Below this speed (km/h) the brake input switches to reverse, and the car holds still with no input.")]
+    [SerializeField, Min(0.1f)] private float reverseSwitchSpeed = 3f;
+
+    [Header("Steering")]
+    [Tooltip("Tightest turning radius at low speed, in metres.")]
+    [SerializeField, Min(1f)] private float minTurnRadius = 5.5f;
+    [Tooltip("Turning radius at full lock when at top speed, in metres. Larger = more stable at speed.")]
+    [SerializeField, Min(1f)] private float topSpeedTurnRadius = 45f;
+    [Tooltip("How quickly the wheels turn toward the steering input, in degrees per second.")]
+    [SerializeField, Min(0f)] private float steerSpeed = 150f;
+    [Tooltip("How quickly the wheels straighten / change direction, in degrees per second.")]
+    [SerializeField, Min(0f)] private float steerReturnSpeed = 250f;
+
+    [Header("Grip")]
+    [Tooltip("Multiplies the wheel colliders' forward friction stiffness (traction and braking grip).")]
+    [SerializeField, Min(0f)] private float forwardGrip = 1f;
+    [Tooltip("Multiplies the front wheels' sideways friction stiffness. Lower than rear = understeer.")]
+    [SerializeField, Min(0f)] private float frontSidewaysGrip = 1f;
+    [Tooltip("Multiplies the rear wheels' sideways friction stiffness. Lower than front = oversteer.")]
+    [SerializeField, Min(0f)] private float rearSidewaysGrip = 1f;
+    [Tooltip("Rear sideways grip multiplier while the handbrake is held.")]
+    [SerializeField, Range(0f, 1f)] private float handbrakeRearGrip = 0.5f;
+    [Tooltip("Downward force per (m/s)², pushing the tyres into the road at speed.")]
+    [SerializeField, Min(0f)] private float downforce = 1.5f;
+
+    [Header("Body")]
+    [Tooltip("Offset from the automatic centre of mass. Lower = less body roll and harder to flip.")]
+    [SerializeField] private Vector3 centerOfMassOffset = new Vector3(0f, -0.25f, 0f);
+    [Tooltip("Anti-roll bar strength (N) on the front axle. Higher = less body lean in corners.")]
+    [SerializeField, Min(0f)] private float frontAntiRoll = 6000f;
+    [Tooltip("Anti-roll bar strength (N) on the rear axle.")]
+    [SerializeField, Min(0f)] private float rearAntiRoll = 4000f;
+
+    public float ForwardSpeed { get; private set; }
+    public float SpeedKmh => ForwardSpeed * 3.6f;
+    public float SteerAngle => currentSteerAngle;
+    public bool IsGrounded { get; private set; }
+
+    private struct Wheel
     {
-        
+        public WheelCollider collider;
+        public Transform mesh;
+        public bool isFront;
+        public bool isLeft;
+        public bool isDriven;
+        public WheelFrictionCurve baseForwardFriction;
+        public WheelFrictionCurve baseSidewaysFriction;
     }
 
-    // Update is called once per frame
-    void Update()
+    private struct Axle
     {
-        
+        public int left;
+        public int right;
+        public bool isFront;
     }
 
-    void LateUpdate(){
-        for(int i = 0; i < wheelColliders.Length; i++){
-            wheelColliders[i].GetWorldPose(
-                out Vector3 position,
-                out Quaternion rotation
-            );
-            wheelMeshes[i].transform.position = position;
-            wheelMeshes[i].transform.rotation = rotation;
+    private Rigidbody rb;
+    private Wheel[] wheels;
+    private readonly List<Axle> axles = new List<Axle>();
+    private int drivenCount;
+    private int frontCount;
+    private int rearCount;
+    private float wheelbase;
+    private float halfTrack;
+
+    private float throttleInput;
+    private float brakeInput;
+    private float steerInput;
+    private bool handbrakeInput;
+    private float currentSteerAngle;
+
+    public void SetInput(float throttle, float brake, float steer, bool handbrake)
+    {
+        throttleInput = Mathf.Clamp01(throttle);
+        brakeInput = Mathf.Clamp01(brake);
+        steerInput = Mathf.Clamp(steer, -1f, 1f);
+        handbrakeInput = handbrake;
+    }
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        ApplyCenterOfMass();
+        SetupWheels();
+
+        if (wheelColliders.Length > 0)
+            wheelColliders[0].ConfigureVehicleSubsteps(5f, 12, 15);
+    }
+
+    void OnValidate()
+    {
+        if (Application.isPlaying && rb != null)
+            ApplyCenterOfMass();
+    }
+
+    private void ApplyCenterOfMass()
+    {
+        rb.ResetCenterOfMass();
+        rb.centerOfMass += centerOfMassOffset;
+    }
+
+    private void SetupWheels()
+    {
+        if (wheelMeshes.Length != wheelColliders.Length)
+            Debug.LogError($"{name}: wheelMeshes and wheelColliders must be the same length.", this);
+
+        float midZ = 0f;
+        foreach (WheelCollider wc in wheelColliders)
+            midZ += transform.InverseTransformPoint(wc.transform.position).z;
+        midZ /= Mathf.Max(1, wheelColliders.Length);
+
+        wheels = new Wheel[wheelColliders.Length];
+        float frontZ = 0f, rearZ = 0f, frontTrack = 0f;
+
+        for (int i = 0; i < wheelColliders.Length; i++)
+        {
+            WheelCollider wc = wheelColliders[i];
+            Vector3 local = transform.InverseTransformPoint(wc.transform.position);
+            bool isFront = local.z > midZ;
+
+            wheels[i] = new Wheel
+            {
+                collider = wc,
+                mesh = i < wheelMeshes.Length ? wheelMeshes[i].transform : null,
+                isFront = isFront,
+                isLeft = local.x < 0f,
+                isDriven = drivetrain == Drivetrain.AllWheelDrive
+                    || (drivetrain == Drivetrain.FrontWheelDrive) == isFront,
+                baseForwardFriction = wc.forwardFriction,
+                baseSidewaysFriction = wc.sidewaysFriction,
+            };
+
+            if (wheels[i].isDriven) drivenCount++;
+            if (isFront)
+            {
+                frontCount++;
+                frontZ += local.z;
+                frontTrack += Mathf.Abs(local.x);
+            }
+            else
+            {
+                rearCount++;
+                rearZ += local.z;
+            }
         }
+
+        frontZ /= Mathf.Max(1, frontCount);
+        rearZ /= Mathf.Max(1, rearCount);
+        wheelbase = Mathf.Max(0.1f, frontZ - rearZ);
+        halfTrack = frontTrack / Mathf.Max(1, frontCount);
+
+        AddAxle(true);
+        AddAxle(false);
+    }
+
+    private void AddAxle(bool front)
+    {
+        int left = -1, right = -1;
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            if (wheels[i].isFront != front) continue;
+            if (wheels[i].isLeft) left = i;
+            else right = i;
+        }
+        if (left >= 0 && right >= 0)
+            axles.Add(new Axle { left = left, right = right, isFront = front });
+    }
+
+    void FixedUpdate()
+    {
+        ForwardSpeed = Vector3.Dot(rb.linearVelocity, transform.forward);
+
+        IsGrounded = false;
+        foreach (Wheel w in wheels)
+            IsGrounded |= w.collider.isGrounded;
+
+        ApplyGrip();
+        ApplySteering();
+        ApplyDriveAndBrakes();
+        ApplyAntiRoll();
+
+        if (IsGrounded)
+            rb.AddForce(-transform.up * (downforce * rb.linearVelocity.sqrMagnitude));
+    }
+
+    private void ApplyGrip()
+    {
+        foreach (Wheel w in wheels)
+        {
+            WheelFrictionCurve forward = w.baseForwardFriction;
+            forward.stiffness *= forwardGrip;
+            w.collider.forwardFriction = forward;
+
+            WheelFrictionCurve sideways = w.baseSidewaysFriction;
+            if (w.isFront)
+                sideways.stiffness *= frontSidewaysGrip;
+            else
+                sideways.stiffness *= rearSidewaysGrip * (handbrakeInput ? handbrakeRearGrip : 1f);
+            w.collider.sidewaysFriction = sideways;
+        }
+    }
+
+    private void ApplySteering()
+    {
+        float speedFactor = Mathf.Clamp01(Mathf.Abs(ForwardSpeed) / (topSpeed / 3.6f));
+        float turnRadius = Mathf.Lerp(minTurnRadius, topSpeedTurnRadius, speedFactor);
+        float maxAngle = Mathf.Atan(wheelbase / turnRadius) * Mathf.Rad2Deg;
+
+        float target = steerInput * maxAngle;
+        bool returning = target * currentSteerAngle < 0f || Mathf.Abs(target) < Mathf.Abs(currentSteerAngle);
+        float rate = returning ? steerReturnSpeed : steerSpeed;
+        currentSteerAngle = Mathf.MoveTowards(currentSteerAngle, target, rate * Time.fixedDeltaTime);
+
+        // Ackermann: the inner wheel turns tighter than the outer so both follow the same turn centre.
+        float centreRadius = Mathf.Abs(currentSteerAngle) > 0.01f
+            ? wheelbase / Mathf.Tan(Mathf.Abs(currentSteerAngle) * Mathf.Deg2Rad)
+            : float.PositiveInfinity;
+        bool turningRight = currentSteerAngle > 0f;
+
+        foreach (Wheel w in wheels)
+        {
+            if (!w.isFront) continue;
+
+            if (float.IsPositiveInfinity(centreRadius))
+            {
+                w.collider.steerAngle = 0f;
+                continue;
+            }
+
+            bool isInner = turningRight != w.isLeft;
+            float wheelRadius = Mathf.Max(0.1f, isInner ? centreRadius - halfTrack : centreRadius + halfTrack);
+            w.collider.steerAngle = Mathf.Atan(wheelbase / wheelRadius) * Mathf.Rad2Deg * Mathf.Sign(currentSteerAngle);
+        }
+    }
+
+    private void ApplyDriveAndBrakes()
+    {
+        float switchSpeed = reverseSwitchSpeed / 3.6f;
+        float drive, brake;
+
+        if (ForwardSpeed > switchSpeed)
+        {
+            drive = throttleInput;
+            brake = brakeInput;
+        }
+        else if (ForwardSpeed < -switchSpeed)
+        {
+            drive = -brakeInput;
+            brake = throttleInput;
+        }
+        else
+        {
+            drive = throttleInput - brakeInput;
+            brake = 0f;
+        }
+
+        float driveAccel = 0f;
+        if (drive > 0f)
+        {
+            float t = ForwardSpeed / (topSpeed / 3.6f);
+            if (t < 1f) driveAccel = acceleration * accelerationCurve.Evaluate(Mathf.Clamp01(t)) * drive;
+        }
+        else if (drive < 0f)
+        {
+            float t = -ForwardSpeed / (reverseTopSpeed / 3.6f);
+            if (t < 1f) driveAccel = -reverseAcceleration * accelerationCurve.Evaluate(Mathf.Clamp01(t)) * -drive;
+        }
+
+        float brakeAccel = brakeDeceleration * brake;
+        bool noInput = Mathf.Approximately(drive, 0f) && Mathf.Approximately(brake, 0f);
+        if (noInput)
+            brakeAccel = Mathf.Abs(ForwardSpeed) < switchSpeed ? brakeDeceleration : coastDeceleration;
+
+        float driveForce = rb.mass * driveAccel;
+        float brakeForce = rb.mass * brakeAccel;
+        float handbrakeForce = handbrakeInput ? rb.mass * handbrakeDeceleration : 0f;
+
+        foreach (Wheel w in wheels)
+        {
+            float radius = w.collider.radius;
+            bool handbraked = handbrakeInput && !w.isFront;
+
+            float motor = w.isDriven && !handbraked && drivenCount > 0 ? driveForce / drivenCount * radius : 0f;
+
+            float bias = w.isFront ? frontBrakeBias : 1f - frontBrakeBias;
+            int axleCount = w.isFront ? frontCount : rearCount;
+            float brakeTorque = brakeForce * bias / Mathf.Max(1, axleCount) * radius;
+            if (handbraked)
+                brakeTorque = Mathf.Max(brakeTorque, handbrakeForce / Mathf.Max(1, rearCount) * radius);
+
+            w.collider.motorTorque = motor;
+            w.collider.brakeTorque = brakeTorque;
+        }
+    }
+
+    private void ApplyAntiRoll()
+    {
+        foreach (Axle axle in axles)
+        {
+            WheelCollider left = wheels[axle.left].collider;
+            WheelCollider right = wheels[axle.right].collider;
+
+            bool leftGrounded = TryGetSuspensionTravel(left, out float leftTravel);
+            bool rightGrounded = TryGetSuspensionTravel(right, out float rightTravel);
+
+            float force = (leftTravel - rightTravel) * (axle.isFront ? frontAntiRoll : rearAntiRoll);
+
+            if (leftGrounded)
+                rb.AddForceAtPosition(left.transform.up * -force, left.transform.position);
+            if (rightGrounded)
+                rb.AddForceAtPosition(right.transform.up * force, right.transform.position);
+        }
+    }
+
+    // 0 = fully compressed, 1 = fully extended.
+    private static bool TryGetSuspensionTravel(WheelCollider wc, out float travel)
+    {
+        if (wc.GetGroundHit(out WheelHit hit))
+        {
+            float hitDepth = -(wc.transform.InverseTransformPoint(hit.point).y - wc.center.y);
+            travel = (hitDepth - wc.radius) / wc.suspensionDistance;
+            return true;
+        }
+
+        travel = 1f;
+        return false;
+    }
+
+    void LateUpdate()
+    {
+        foreach (Wheel w in wheels)
+        {
+            if (w.mesh == null) continue;
+            w.collider.GetWorldPose(out Vector3 position, out Quaternion rotation);
+            w.mesh.SetPositionAndRotation(position, rotation);
+        }
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Rigidbody body = rb != null ? rb : GetComponent<Rigidbody>();
+        if (body == null) return;
+
+        Gizmos.color = Color.yellow;
+        Vector3 com = Application.isPlaying
+            ? body.worldCenterOfMass
+            : body.worldCenterOfMass + transform.TransformVector(centerOfMassOffset);
+        Gizmos.DrawSphere(com, 0.1f);
     }
 }
