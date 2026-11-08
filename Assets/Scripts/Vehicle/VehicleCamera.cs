@@ -20,7 +20,7 @@ public class VehicleCamera : MonoBehaviour
 
     [Header("Follow")]
     [Tooltip("How quickly the camera swings round behind the car. Lower = swings wider in corners.")]
-    [SerializeField, Min(0.01f)] private float yawFollowRate = 4f;
+    [SerializeField, Min(0.01f)] private float yawFollowRate = 2.5f;
     [Tooltip("At speed, how much the camera follows the direction of travel instead of where the car points. Shows off slides.")]
     [SerializeField, Range(0f, 1f)] private float velocityAlignment = 0.4f;
     [Tooltip("How quickly the camera follows the car up and down. Lower = smoother over bumps.")]
@@ -34,6 +34,8 @@ public class VehicleCamera : MonoBehaviour
     [SerializeField] private float topSpeedDistanceBoost = 0.8f;
     [Tooltip("How far the camera drops at top speed, in metres. A lower camera feels faster.")]
     [SerializeField] private float topSpeedHeightDrop = 0.4f;
+    [Tooltip("Multiplier on the sideways corner swing (and its limit) at top speed. Ramps up from 1 at rest.")]
+    [SerializeField, Min(0f)] private float topSpeedSwingMultiplier = 3f;
     [Tooltip("How the speed effects build up. X = speed / top speed, Y = effect strength.")]
     [SerializeField] private AnimationCurve speedEffectCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
@@ -41,11 +43,11 @@ public class VehicleCamera : MonoBehaviour
     [Tooltip("Offset in metres per m/s² of forward acceleration. Accelerating pushes the camera back, braking throws it forward.")]
     [SerializeField, Min(0f)] private float longitudinalResponse = 0.1f;
     [Tooltip("Offset in metres per m/s² of sideways acceleration. Turning right swings the camera left.")]
-    [SerializeField, Min(0f)] private float lateralResponse = 0.06f;
+    [SerializeField, Min(0f)] private float lateralResponse = 0.08f;
     [Tooltip("Offset in metres per m/s² of vertical acceleration (bumps and landings).")]
     [SerializeField, Min(0f)] private float verticalResponse = 0.015f;
     [Tooltip("Largest G-force offset on each axis (X = sideways, Y = vertical, Z = forward/back), in metres.")]
-    [SerializeField] private Vector3 maxOffset = new Vector3(1f, 0.4f, 1.5f);
+    [SerializeField] private Vector3 maxOffset = new Vector3(1.2f, 0.4f, 1.5f);
     [Tooltip("Spring frequency in Hz. Higher = snappier.")]
     [SerializeField, Min(0.01f)] private float springFrequency = 1.5f;
     [Tooltip("1 = settles without overshoot. Lower = sways past the target before settling.")]
@@ -130,10 +132,10 @@ public class VehicleCamera : MonoBehaviour
         if (dt <= 0f) return;
 
         Transform car = target.transform;
-        UpdateSpring(dt);
-
         float speedT = Mathf.Clamp01(Mathf.Abs(target.SpeedKmh) / target.TopSpeedKmh);
         float effect = speedEffectCurve.Evaluate(speedT);
+
+        UpdateSpring(dt, Mathf.Lerp(1f, topSpeedSwingMultiplier, effect));
 
         if (TryGetFlatDirection(car.forward, out Vector3 heading))
         {
@@ -177,11 +179,12 @@ public class VehicleCamera : MonoBehaviour
 
     // The camera hangs off the car on a spring and lags against the car's acceleration,
     // like a passenger's head: thrown back on throttle, forward under braking, outward in corners.
-    private void UpdateSpring(float dt)
+    private void UpdateSpring(float dt, float swingScale)
     {
         Vector3 targetOffset = Vector3.Scale(-smoothedAcceleration,
-            new Vector3(lateralResponse, verticalResponse, longitudinalResponse));
-        targetOffset.x = Mathf.Clamp(targetOffset.x, -maxOffset.x, maxOffset.x);
+            new Vector3(lateralResponse * swingScale, verticalResponse, longitudinalResponse));
+        float maxSwing = maxOffset.x * swingScale;
+        targetOffset.x = Mathf.Clamp(targetOffset.x, -maxSwing, maxSwing);
         targetOffset.y = Mathf.Clamp(targetOffset.y, -maxOffset.y, maxOffset.y);
         targetOffset.z = Mathf.Clamp(targetOffset.z, -maxOffset.z, maxOffset.z);
 

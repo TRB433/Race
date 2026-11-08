@@ -46,6 +46,8 @@ public class VehicleManager : MonoBehaviour
     [SerializeField, Min(1f)] private float minTurnRadius = 5.5f;
     [Tooltip("Turning radius at full lock when at top speed, in metres. Larger = more stable at speed.")]
     [SerializeField, Min(1f)] private float topSpeedTurnRadius = 45f;
+    [Tooltip("Steering is limited so a turn never asks for more sideways acceleration than this, in g (1 = 9.8 m/s²).")]
+    [SerializeField, Min(0.1f)] private float maxCorneringG = 1.5f;
     [Tooltip("How quickly the wheels turn toward the steering input, in degrees per second.")]
     [SerializeField, Min(0f)] private float steerSpeed = 150f;
     [Tooltip("How quickly the wheels straighten / change direction, in degrees per second.")]
@@ -63,6 +65,12 @@ public class VehicleManager : MonoBehaviour
     [Tooltip("Downward force per (m/s)², pushing the tyres into the road at speed.")]
     [SerializeField, Min(0f)] private float downforce = 1.5f;
 
+    [Header("Suspension")]
+    [Tooltip("How fast the body bounces on its springs, in Hz. Lower = softer, leans further. Too low and the suspension bottoms out.")]
+    [SerializeField, Range(0.5f, 4f)] private float suspensionFrequency = 1.7f;
+    [Tooltip("How quickly the body stops bouncing. 1 = settles with no overshoot, ~0.7 = typical road car, lower = wobbles back and forth before settling.")]
+    [SerializeField, Range(0.05f, 1.5f)] private float suspensionDamping = 0.3f;
+
     [Header("Body")]
     [Tooltip("Offset from the automatic centre of mass. Lower = less body roll and harder to flip.")]
     [SerializeField] private Vector3 centerOfMassOffset = new Vector3(0f, -0.25f, 0f);
@@ -70,6 +78,8 @@ public class VehicleManager : MonoBehaviour
     [SerializeField, Min(0f)] private float frontAntiRoll = 6000f;
     [Tooltip("Anti-roll bar strength (N) on the rear axle.")]
     [SerializeField, Min(0f)] private float rearAntiRoll = 4000f;
+    [Tooltip("Height the tyre forces push on the body, from 0 = road surface (rolls easily in corners) to 1 = centre of mass height (no roll from cornering).")]
+    [SerializeField, Range(0f, 1f)] private float tyreForceHeight = 0.7f;
 
     public float ForwardSpeed { get; private set; }
     public float SpeedKmh => ForwardSpeed * 3.6f;
@@ -125,6 +135,8 @@ public class VehicleManager : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         ApplyCenterOfMass();
         SetupWheels();
+        ApplySuspension();
+        ApplyTyreForceHeight();
 
         if (wheelColliders.Length > 0)
             wheelColliders[0].ConfigureVehicleSubsteps(5f, 12, 15);
@@ -133,13 +145,49 @@ public class VehicleManager : MonoBehaviour
     void OnValidate()
     {
         if (Application.isPlaying && rb != null)
+        {
             ApplyCenterOfMass();
+            ApplySuspension();
+            ApplyTyreForceHeight();
+        }
+    }
+
+    private void ApplySuspension()
+    {
+        if (wheels == null || wheels.Length == 0) return;
+
+        float sprungMass = rb.mass / wheels.Length;
+        float angularFrequency = 2f * Mathf.PI * suspensionFrequency;
+        float stiffness = sprungMass * angularFrequency * angularFrequency;
+
+        foreach (Wheel w in wheels)
+        {
+            JointSpring spring = w.collider.suspensionSpring;
+            spring.spring = stiffness;
+            spring.damper = 2f * suspensionDamping * Mathf.Sqrt(stiffness * sprungMass);
+            w.collider.suspensionSpring = spring;
+        }
     }
 
     private void ApplyCenterOfMass()
     {
         rb.ResetCenterOfMass();
         rb.centerOfMass += centerOfMassOffset;
+    }
+
+    private void ApplyTyreForceHeight()
+    {
+        if (wheels == null) return;
+
+        foreach (Wheel w in wheels)
+        {
+            WheelCollider wc = w.collider;
+            // forceAppPointDistance is measured up from the bottom of the wheel at its resting suspension position.
+            float restWheelBottom = transform.InverseTransformPoint(wc.transform.TransformPoint(wc.center)).y
+                - wc.suspensionDistance * (1f - wc.suspensionSpring.targetPosition)
+                - wc.radius;
+            wc.forceAppPointDistance = Mathf.Max(0f, (rb.centerOfMass.y - restWheelBottom) * tyreForceHeight);
+        }
     }
 
     private void SetupWheels()
@@ -245,8 +293,10 @@ public class VehicleManager : MonoBehaviour
 
     private void ApplySteering()
     {
-        float speedFactor = Mathf.Clamp01(Mathf.Abs(ForwardSpeed) / (topSpeed / 3.6f));
-        float turnRadius = Mathf.Lerp(minTurnRadius, topSpeedTurnRadius, speedFactor);
+        float speed = Mathf.Abs(ForwardSpeed);
+        float speedFactor = Mathf.Clamp01(speed / (topSpeed / 3.6f));
+        float gripLimitedRadius = speed * speed / (maxCorneringG * Physics.gravity.magnitude);
+        float turnRadius = Mathf.Max(Mathf.Lerp(minTurnRadius, topSpeedTurnRadius, speedFactor), gripLimitedRadius);
         float maxAngle = Mathf.Atan(wheelbase / turnRadius) * Mathf.Rad2Deg;
 
         float target = steerInput * maxAngle;
@@ -312,8 +362,17 @@ public class VehicleManager : MonoBehaviour
 
         float brakeAccel = brakeDeceleration * brake;
         bool noInput = Mathf.Approximately(drive, 0f) && Mathf.Approximately(brake, 0f);
-        if (noInput)
-            brakeAccel = Mathf.Abs(ForwardSpeed) < switchSpeed ? brakeDeceleration : coastDeceleration;
+        if (noInput && Mathf.Abs(ForwardSpeed) < switchSpeed)
+        {
+            brakeAccel = brakeDeceleration;
+        }
+        else if (noInput && IsGrounded)
+        {
+            // Small brake torques lock the low-inertia WheelColliders and skid at the tyre friction limit
+            // regardless of value, so coasting is applied to the body directly.
+            float coast = Mathf.Min(coastDeceleration, Mathf.Abs(ForwardSpeed) / Time.fixedDeltaTime);
+            rb.AddForce(-Mathf.Sign(ForwardSpeed) * coast * transform.forward, ForceMode.Acceleration);
+        }
 
         float driveForce = rb.mass * driveAccel;
         float brakeForce = rb.mass * brakeAccel;

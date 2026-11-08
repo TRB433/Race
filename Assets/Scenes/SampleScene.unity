@@ -2530,8 +2530,8 @@ MonoBehaviour:
   - {fileID: 549526678}
   - {fileID: 1633790554}
   - {fileID: 499244476}
-  drivetrain: 1
-  acceleration: 7
+  drivetrain: 2
+  acceleration: 15
   accelerationCurve:
     serializedVersion: 2
     m_Curve:
@@ -2565,26 +2565,28 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  topSpeed: 180
+  topSpeed: 120
   reverseAcceleration: 4
   reverseTopSpeed: 30
   brakeDeceleration: 10
   frontBrakeBias: 0.6
   handbrakeDeceleration: 10
-  coastDeceleration: 1.5
+  coastDeceleration: 1
   reverseSwitchSpeed: 3
-  minTurnRadius: 5.5
-  topSpeedTurnRadius: 45
-  steerSpeed: 150
+  minTurnRadius: 1
+  topSpeedTurnRadius: 10
+  maxCorneringG: 5
+  steerSpeed: 500
   steerReturnSpeed: 250
   forwardGrip: 2
   frontSidewaysGrip: 2
   rearSidewaysGrip: 2
-  handbrakeRearGrip: 0.5
-  downforce: 3
+  handbrakeRearGrip: 0.1
+  downforce: 1
   centerOfMassOffset: {x: 0, y: -0.25, z: 0}
-  frontAntiRoll: 6000
-  rearAntiRoll: 4000
+  frontAntiRoll: 3000
+  rearAntiRoll: 2000
+  tyreForceHeight: 0.7
 --- !u!114 &210385312
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2754,13 +2756,14 @@ MonoBehaviour:
   height: 2.2
   lookHeight: 1
   lookAhead: 3
-  yawFollowRate: 4
+  yawFollowRate: 2.5
   velocityAlignment: 0.4
   heightFollowRate: 8
   baseFov: 60
-  topSpeedFovBoost: 15
-  topSpeedDistanceBoost: 0.8
+  topSpeedFovBoost: 5
+  topSpeedDistanceBoost: 0.2
   topSpeedHeightDrop: 0.4
+  topSpeedSwingMultiplier: 2
   speedEffectCurve:
     serializedVersion: 2
     m_Curve:
@@ -2786,9 +2789,9 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   longitudinalResponse: 0.1
-  lateralResponse: 0.06
+  lateralResponse: 0.08
   verticalResponse: 0.015
-  maxOffset: {x: 1, y: 0.4, z: 1.5}
+  maxOffset: {x: 1.2, y: 0.4, z: 1.5}
   springFrequency: 1.5
   springDamping: 0.6
   accelerationSmoothing: 10
