@@ -2574,7 +2574,7 @@ MonoBehaviour:
   coastDeceleration: 1
   reverseSwitchSpeed: 3
   minTurnRadius: 1
-  topSpeedTurnRadius: 10
+  topSpeedTurnRadius: 5
   maxCorneringG: 5
   steerSpeed: 500
   steerReturnSpeed: 250
@@ -2582,7 +2582,9 @@ MonoBehaviour:
   frontSidewaysGrip: 2
   rearSidewaysGrip: 2
   handbrakeRearGrip: 0.1
-  downforce: 1
+  downforce: 0.5
+  suspensionFrequency: 1.7
+  suspensionDamping: 0.3
   centerOfMassOffset: {x: 0, y: -0.25, z: 0}
   frontAntiRoll: 3000
   rearAntiRoll: 2000

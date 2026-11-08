@@ -48,6 +48,8 @@ public class VehicleCamera : MonoBehaviour
     [SerializeField, Min(0f)] private float verticalResponse = 0.015f;
     [Tooltip("Largest G-force offset on each axis (X = sideways, Y = vertical, Z = forward/back), in metres.")]
     [SerializeField] private Vector3 maxOffset = new Vector3(1.2f, 0.4f, 1.5f);
+    [Tooltip("Roughly how long, in seconds, the G-force offset takes to build up to (and ease back from) full strength. 0 = instant.")]
+    [SerializeField, Min(0f)] private float buildUpTime = 0.75f;
     [Tooltip("Spring frequency in Hz. Higher = snappier.")]
     [SerializeField, Min(0.01f)] private float springFrequency = 1.5f;
     [Tooltip("1 = settles without overshoot. Lower = sways past the target before settling.")]
@@ -72,6 +74,7 @@ public class VehicleCamera : MonoBehaviour
     private Rigidbody body;
     private Vector3 lastVelocity;
     private Vector3 smoothedAcceleration;
+    private Vector3 builtUpOffset;
     private Vector3 offset;
     private Vector3 offsetVelocity;
     private float yaw;
@@ -109,6 +112,7 @@ public class VehicleCamera : MonoBehaviour
     {
         lastVelocity = body.linearVelocity;
         smoothedAcceleration = Vector3.zero;
+        builtUpOffset = Vector3.zero;
         offset = Vector3.zero;
         offsetVelocity = Vector3.zero;
         pivotHeight = target.transform.position.y;
@@ -188,13 +192,19 @@ public class VehicleCamera : MonoBehaviour
         targetOffset.y = Mathf.Clamp(targetOffset.y, -maxOffset.y, maxOffset.y);
         targetOffset.z = Mathf.Clamp(targetOffset.z, -maxOffset.z, maxOffset.z);
 
+        // Eased after clamping so hard inputs that saturate the limits still take buildUpTime to reach them.
+        // A rate of 3 / time gets ~95% of the way there in buildUpTime.
+        builtUpOffset = buildUpTime > 0f
+            ? Vector3.Lerp(builtUpOffset, targetOffset, Damp(3f / buildUpTime, dt))
+            : targetOffset;
+
         float omega = 2f * Mathf.PI * springFrequency;
         int steps = Mathf.CeilToInt(dt / MaxSpringStep);
         float h = dt / steps;
 
         for (int i = 0; i < steps; i++)
         {
-            Vector3 springAcceleration = omega * omega * (targetOffset - offset) - 2f * springDamping * omega * offsetVelocity;
+            Vector3 springAcceleration = omega * omega * (builtUpOffset - offset) - 2f * springDamping * omega * offsetVelocity;
             offsetVelocity += springAcceleration * h;
             offset += offsetVelocity * h;
         }
