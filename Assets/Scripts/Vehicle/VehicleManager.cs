@@ -12,6 +12,16 @@ public class VehicleManager : MonoBehaviour
     [Tooltip("Front/rear and left/right are worked out from each collider's position on the car.")]
     [SerializeField] private WheelCollider[] wheelColliders;
 
+    [Header("Wheel Smoke")]
+    [Tooltip("Particle system objects that emit smoke while a wheel slides, in the same order as the wheel colliders.")]
+    [SerializeField] private GameObject[] wheelSmoke;
+    [Tooltip("Wheelspin / lock-up slip above which a wheel smokes. The wheel colliders' forward extremum slip is where grip peaks.")]
+    [SerializeField, Min(0f)] private float smokeForwardSlip = 0.5f;
+    [Tooltip("Sideways (drift / skid) slip above which a wheel smokes. The wheel colliders' sideways extremum slip is where grip peaks.")]
+    [SerializeField, Min(0f)] private float smokeSidewaysSlip = 0.3f;
+    [Tooltip("Seconds the smoke stays on after a wheel stops sliding, so brief grip changes don't flicker it on and off.")]
+    [SerializeField, Min(0f)] private float smokeLingerTime = 0.2f;
+
     [Header("Engine")]
     [SerializeField] private Drivetrain drivetrain = Drivetrain.RearWheelDrive;
     [Tooltip("Forward acceleration from a standstill, in m/s² (9.8 = 1g). Actual acceleration is limited by tyre grip.")]
@@ -93,6 +103,8 @@ public class VehicleManager : MonoBehaviour
     {
         public WheelCollider collider;
         public Transform mesh;
+        public ParticleSystem smoke;
+        public float smokeTimer;
         public bool isFront;
         public bool isLeft;
         public bool isDriven;
@@ -194,6 +206,8 @@ public class VehicleManager : MonoBehaviour
     {
         if (wheelMeshes.Length != wheelColliders.Length)
             Debug.LogError($"{name}: wheelMeshes and wheelColliders must be the same length.", this);
+        if (wheelSmoke.Length > 0 && wheelSmoke.Length != wheelColliders.Length)
+            Debug.LogError($"{name}: wheelSmoke and wheelColliders must be the same length.", this);
 
         float midZ = 0f;
         foreach (WheelCollider wc in wheelColliders)
@@ -213,6 +227,7 @@ public class VehicleManager : MonoBehaviour
             {
                 collider = wc,
                 mesh = i < wheelMeshes.Length ? wheelMeshes[i].transform : null,
+                smoke = i < wheelSmoke.Length ? SetupSmoke(wheelSmoke[i]) : null,
                 isFront = isFront,
                 isLeft = local.x < 0f,
                 isDriven = drivetrain == Drivetrain.AllWheelDrive
@@ -244,6 +259,23 @@ public class VehicleManager : MonoBehaviour
         AddAxle(false);
     }
 
+    private ParticleSystem SetupSmoke(GameObject smokeObject)
+    {
+        if (smokeObject == null) return null;
+
+        ParticleSystem smoke = smokeObject.GetComponentInChildren<ParticleSystem>(true);
+        if (smoke == null)
+        {
+            Debug.LogError($"{name}: wheel smoke object {smokeObject.name} has no ParticleSystem.", smokeObject);
+            return null;
+        }
+
+        ParticleSystem.EmissionModule emission = smoke.emission;
+        emission.enabled = false;
+        smokeObject.SetActive(true);
+        return smoke;
+    }
+
     private void AddAxle(bool front)
     {
         int left = -1, right = -1;
@@ -269,9 +301,27 @@ public class VehicleManager : MonoBehaviour
         ApplySteering();
         ApplyDriveAndBrakes();
         ApplyAntiRoll();
+        UpdateWheelSmoke();
 
         if (IsGrounded)
             rb.AddForce(-transform.up * (downforce * rb.linearVelocity.sqrMagnitude));
+    }
+
+    private void UpdateWheelSmoke()
+    {
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            ParticleSystem smoke = wheels[i].smoke;
+            if (smoke == null) continue;
+
+            bool sliding = wheels[i].collider.GetGroundHit(out WheelHit hit)
+                && (Mathf.Abs(hit.forwardSlip) > smokeForwardSlip || Mathf.Abs(hit.sidewaysSlip) > smokeSidewaysSlip);
+
+            wheels[i].smokeTimer = sliding ? smokeLingerTime : wheels[i].smokeTimer - Time.fixedDeltaTime;
+
+            ParticleSystem.EmissionModule emission = smoke.emission;
+            emission.enabled = sliding || wheels[i].smokeTimer > 0f;
+        }
     }
 
     private void ApplyGrip()
