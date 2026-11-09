@@ -75,6 +75,20 @@ public class VehicleManager : MonoBehaviour
     [Tooltip("Downward force per (m/s)², pushing the tyres into the road at speed.")]
     [SerializeField, Min(0f)] private float downforce = 1.5f;
 
+    [Header("Drift")]
+    [Tooltip("Angle between where the car points and where it travels, in degrees, at which a drift starts.")]
+    [SerializeField, Range(0f, 90f)] private float driftStartAngle = 12f;
+    [Tooltip("Angle in degrees below which the drift ends. Keep below the start angle so the drift doesn't flicker on and off.")]
+    [SerializeField, Range(0f, 90f)] private float driftEndAngle = 6f;
+    [Tooltip("Below this speed (km/h) the car is never considered drifting.")]
+    [SerializeField, Min(0f)] private float driftMinSpeed = 25f;
+    [Tooltip("Front sideways grip multiplier while drifting.")]
+    [SerializeField, Range(0f, 1f)] private float driftFrontGrip = 0.9f;
+    [Tooltip("Rear sideways grip multiplier while drifting. Lower = easier to hold the slide.")]
+    [SerializeField, Range(0f, 1f)] private float driftRearGrip = 0.6f;
+    [Tooltip("Seconds for grip to blend between normal and drift grip when a drift starts or ends.")]
+    [SerializeField, Min(0f)] private float driftGripBlendTime = 0.15f;
+
     [Header("Suspension")]
     [Tooltip("How fast the body bounces on its springs, in Hz. Lower = softer, leans further. Too low and the suspension bottoms out.")]
     [SerializeField, Range(0.5f, 4f)] private float suspensionFrequency = 1.7f;
@@ -96,6 +110,9 @@ public class VehicleManager : MonoBehaviour
     public float TopSpeedKmh => topSpeed;
     public float SteerAngle => currentSteerAngle;
     public bool IsGrounded { get; private set; }
+    public bool IsDrifting { get; private set; }
+    /// <summary>Angle between the car's heading and its direction of travel, in degrees.</summary>
+    public float SlipAngle { get; private set; }
     /// <summary>How hard the engine is being driven: 1 = full forward, -1 = full reverse.</summary>
     public float DriveInput { get; private set; }
 
@@ -133,6 +150,8 @@ public class VehicleManager : MonoBehaviour
     private float steerInput;
     private bool handbrakeInput;
     private float currentSteerAngle;
+    // 0 = normal grip, 1 = full drift grip.
+    private float driftBlend;
 
     public void SetInput(float throttle, float brake, float steer, bool handbrake)
     {
@@ -297,6 +316,7 @@ public class VehicleManager : MonoBehaviour
         foreach (Wheel w in wheels)
             IsGrounded |= w.collider.isGrounded;
 
+        UpdateDrift();
         ApplyGrip();
         ApplySteering();
         ApplyDriveAndBrakes();
@@ -324,8 +344,34 @@ public class VehicleManager : MonoBehaviour
         }
     }
 
+    private void UpdateDrift()
+    {
+        Vector3 localVelocity = transform.InverseTransformDirection(rb.linearVelocity);
+        float planarSpeed = new Vector2(localVelocity.x, localVelocity.z).magnitude;
+        SlipAngle = planarSpeed > 0.1f
+            ? Mathf.Atan2(Mathf.Abs(localVelocity.x), Mathf.Abs(localVelocity.z)) * Mathf.Rad2Deg
+            : 0f;
+
+        if (planarSpeed < driftMinSpeed / 3.6f)
+            IsDrifting = false;
+        else if (IsDrifting)
+            IsDrifting = SlipAngle > driftEndAngle;
+        else
+            IsDrifting = IsGrounded && SlipAngle > driftStartAngle;
+
+        float target = IsDrifting ? 1f : 0f;
+        driftBlend = driftGripBlendTime > 0f
+            ? Mathf.MoveTowards(driftBlend, target, Time.fixedDeltaTime / driftGripBlendTime)
+            : target;
+    }
+
     private void ApplyGrip()
     {
+        float frontDrift = Mathf.Lerp(1f, driftFrontGrip, driftBlend);
+        float rearDrift = Mathf.Lerp(1f, driftRearGrip, driftBlend);
+        // Handbrake and drift both loosen the rear; use the looser of the two rather than stacking them.
+        float rearLoss = Mathf.Min(rearDrift, handbrakeInput ? handbrakeRearGrip : 1f);
+
         foreach (Wheel w in wheels)
         {
             WheelFrictionCurve forward = w.baseForwardFriction;
@@ -334,9 +380,9 @@ public class VehicleManager : MonoBehaviour
 
             WheelFrictionCurve sideways = w.baseSidewaysFriction;
             if (w.isFront)
-                sideways.stiffness *= frontSidewaysGrip;
+                sideways.stiffness *= frontSidewaysGrip * frontDrift;
             else
-                sideways.stiffness *= rearSidewaysGrip * (handbrakeInput ? handbrakeRearGrip : 1f);
+                sideways.stiffness *= rearSidewaysGrip * rearLoss;
             w.collider.sidewaysFriction = sideways;
         }
     }

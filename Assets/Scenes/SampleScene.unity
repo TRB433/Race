@@ -2591,6 +2591,12 @@ MonoBehaviour:
   rearSidewaysGrip: 2
   handbrakeRearGrip: 0.1
   downforce: 5
+  driftStartAngle: 20
+  driftEndAngle: 10
+  driftMinSpeed: 25
+  driftFrontGrip: 0.9
+  driftRearGrip: 0.8
+  driftGripBlendTime: 0.15
   suspensionFrequency: 1.7
   suspensionDamping: 0.3
   centerOfMassOffset: {x: 0, y: -0.25, z: 0}
