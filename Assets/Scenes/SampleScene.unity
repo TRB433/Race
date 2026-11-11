@@ -2870,7 +2870,7 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 10, y: 10}
   m_Shadows:
-    m_Type: 2
+    m_Type: 1
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -3081,6 +3081,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -6652725513331149018, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9425b885f5564d1918ffe27c51e62833, type: 2}
     - target: {fileID: -4605316064970288967, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.7071068
