@@ -2599,7 +2599,7 @@ MonoBehaviour:
   driftGripBlendTime: 0.15
   suspensionFrequency: 1.7
   suspensionDamping: 0.3
-  centerOfMassOffset: {x: 0, y: -0.25, z: 0}
+  centerOfMassOffset: {x: 0, y: -0.35, z: 0}
   frontAntiRoll: 3000
   rearAntiRoll: 2000
   tyreForceHeight: 0.7
