@@ -2574,8 +2574,8 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   topSpeed: 120
-  reverseAcceleration: 4
-  reverseTopSpeed: 30
+  reverseAcceleration: 7
+  reverseTopSpeed: 40
   brakeDeceleration: 10
   frontBrakeBias: 0.6
   handbrakeDeceleration: 10

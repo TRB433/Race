@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5261357248297594444}
   - component: {fileID: 7114883465012740418}
+  - component: {fileID: 3118849965842083262}
   m_Layer: 0
   m_Name: Tree1
   m_TagString: Untagged
@@ -58,6 +59,27 @@ LODGroup:
     - renderer: {fileID: 1235535926219993899}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
+--- !u!65 &3118849965842083262
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 814737110320824959}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.4400444, y: 8.72426, z: 0.37025833}
+  m_Center: {x: -0.061452866, y: 4.377307, z: -0.004678726}
 --- !u!1 &8368139559301106337
 GameObject:
   m_ObjectHideFlags: 0
