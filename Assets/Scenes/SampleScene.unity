@@ -3070,7 +3070,7 @@ MonoBehaviour:
   rollPerOffset: 3
   shakeAngle: 0.25
   shakeFrequency: 15
-  minImpactSpeed: 30
+  minImpactSpeed: 15
   fullImpactSpeed: 90
   impactShakeAngle: 6
   impactShakeOffset: {x: 0.1, y: 0.1, z: 0.05}
