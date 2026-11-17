@@ -15,12 +15,18 @@ public class VehicleManager : MonoBehaviour
     [Header("Wheel Smoke")]
     [Tooltip("Particle system objects that emit smoke while a wheel slides, in the same order as the wheel colliders.")]
     [SerializeField] private GameObject[] wheelSmoke;
-    [Tooltip("Wheelspin / lock-up slip above which a wheel smokes. The wheel colliders' forward extremum slip is where grip peaks.")]
-    [SerializeField, Min(0f)] private float smokeForwardSlip = 0.5f;
     [Tooltip("Sideways (drift / skid) slip above which a wheel smokes. The wheel colliders' sideways extremum slip is where grip peaks.")]
     [SerializeField, Min(0f)] private float smokeSidewaysSlip = 0.3f;
+    [Tooltip("Particle system objects that emit smoke during forward wheelspin on the rear wheels. Element 0 = rear left, 1 = rear right.")]
+    [SerializeField] private GameObject[] rearWheelSpinSmoke;
+    [Tooltip("Forward wheelspin slip above which a rear wheel emits its wheelspin smoke. The wheel colliders' forward extremum slip is where grip peaks.")]
+    [SerializeField, Min(0f)] private float smokeForwardSlip = 0.25f;
     [Tooltip("Seconds the smoke stays on after a wheel stops sliding, so brief grip changes don't flicker it on and off.")]
     [SerializeField, Min(0f)] private float smokeLingerTime = 0.2f;
+    [Tooltip("Drift smoke particle start size at a standstill.")]
+    [SerializeField, Min(0f)] private float smokeMinSize = 0.1f;
+    [Tooltip("Drift smoke particle start size at top speed.")]
+    [SerializeField, Min(0f)] private float smokeMaxSize = 0.75f;
 
     [Header("Engine")]
     [SerializeField] private Drivetrain drivetrain = Drivetrain.RearWheelDrive;
@@ -122,6 +128,8 @@ public class VehicleManager : MonoBehaviour
         public Transform mesh;
         public ParticleSystem smoke;
         public float smokeTimer;
+        public ParticleSystem spinSmoke;
+        public float spinSmokeTimer;
         public bool isFront;
         public bool isLeft;
         public bool isDriven;
@@ -227,6 +235,8 @@ public class VehicleManager : MonoBehaviour
             Debug.LogError($"{name}: wheelMeshes and wheelColliders must be the same length.", this);
         if (wheelSmoke.Length > 0 && wheelSmoke.Length != wheelColliders.Length)
             Debug.LogError($"{name}: wheelSmoke and wheelColliders must be the same length.", this);
+        if (rearWheelSpinSmoke.Length > 0 && rearWheelSpinSmoke.Length != 2)
+            Debug.LogError($"{name}: rearWheelSpinSmoke must have exactly 2 entries (rear left, rear right).", this);
 
         float midZ = 0f;
         foreach (WheelCollider wc in wheelColliders)
@@ -241,14 +251,18 @@ public class VehicleManager : MonoBehaviour
             WheelCollider wc = wheelColliders[i];
             Vector3 local = transform.InverseTransformPoint(wc.transform.position);
             bool isFront = local.z > midZ;
+            bool isLeft = local.x < 0f;
 
             wheels[i] = new Wheel
             {
                 collider = wc,
                 mesh = i < wheelMeshes.Length ? wheelMeshes[i].transform : null,
                 smoke = i < wheelSmoke.Length ? SetupSmoke(wheelSmoke[i]) : null,
+                spinSmoke = !isFront && rearWheelSpinSmoke.Length == 2
+                    ? SetupSmoke(rearWheelSpinSmoke[isLeft ? 0 : 1])
+                    : null,
                 isFront = isFront,
-                isLeft = local.x < 0f,
+                isLeft = isLeft,
                 isDriven = drivetrain == Drivetrain.AllWheelDrive
                     || (drivetrain == Drivetrain.FrontWheelDrive) == isFront,
                 baseForwardFriction = wc.forwardFriction,
@@ -329,19 +343,33 @@ public class VehicleManager : MonoBehaviour
 
     private void UpdateWheelSmoke()
     {
+        float smokeSize = Mathf.Lerp(smokeMinSize, smokeMaxSize, rb.linearVelocity.magnitude / (topSpeed / 3.6f));
+
         for (int i = 0; i < wheels.Length; i++)
         {
-            ParticleSystem smoke = wheels[i].smoke;
-            if (smoke == null) continue;
+            bool grounded = wheels[i].collider.GetGroundHit(out WheelHit hit);
+            UpdateSmoke(wheels[i].smoke, ref wheels[i].smokeTimer,
+                grounded && Mathf.Abs(hit.sidewaysSlip) > smokeSidewaysSlip);
+            UpdateSmoke(wheels[i].spinSmoke, ref wheels[i].spinSmokeTimer,
+                grounded && wheels[i].isDriven && DriveInput > 0f
+                && wheels[i].collider.rpm > 0f && -hit.forwardSlip > smokeForwardSlip);
 
-            bool sliding = wheels[i].collider.GetGroundHit(out WheelHit hit)
-                && (Mathf.Abs(hit.forwardSlip) > smokeForwardSlip || Mathf.Abs(hit.sidewaysSlip) > smokeSidewaysSlip);
-
-            wheels[i].smokeTimer = sliding ? smokeLingerTime : wheels[i].smokeTimer - Time.fixedDeltaTime;
-
-            ParticleSystem.EmissionModule emission = smoke.emission;
-            emission.enabled = sliding || wheels[i].smokeTimer > 0f;
+            if (wheels[i].smoke != null && wheels[i].smoke.emission.enabled)
+            {
+                ParticleSystem.MainModule main = wheels[i].smoke.main;
+                main.startSize = smokeSize;
+            }
         }
+    }
+
+    private void UpdateSmoke(ParticleSystem smoke, ref float timer, bool sliding)
+    {
+        if (smoke == null) return;
+
+        timer = sliding ? smokeLingerTime : timer - Time.fixedDeltaTime;
+
+        ParticleSystem.EmissionModule emission = smoke.emission;
+        emission.enabled = sliding || timer > 0f;
     }
 
     private void UpdateDrift()
