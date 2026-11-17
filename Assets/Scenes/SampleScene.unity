@@ -2500,10 +2500,32 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.014914646, y: 0.03617036, z: 0.006779324}
   m_Center: {x: -0.00020043342, y: -0.00036631108, z: 0.010230491}
+--- !u!64 &113669994
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 113669987}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 2959467708922500008, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
 --- !u!1 &177309569
 GameObject:
   m_ObjectHideFlags: 0
@@ -2728,6 +2750,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VehicleInput
   actions: {fileID: 0}
   actionMapName: Vehicle
+--- !u!114 &210385313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 210385308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd41c49f873e0907eaa3a59600c5b87b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VehicleWheelDetach
+  detachImpactSpeed: 40
+  impactRadius: 1.5
+  wheelMass: 18
+  wheelWidth: 0.18
+  ejectSpeed: 1
+  wheelMaterial: {fileID: 0}
 --- !u!1 &255266203
 GameObject:
   m_ObjectHideFlags: 0
@@ -3357,9 +3397,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 210385312}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 210385313}
     - targetCorrespondingSourceObject: {fileID: 635547659545568360, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 113669991}
+    - targetCorrespondingSourceObject: {fileID: 635547659545568360, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 113669994}
   m_SourcePrefab: {fileID: 100100000, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
 --- !u!1 &545053060 stripped
 GameObject:

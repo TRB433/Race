@@ -135,6 +135,7 @@ public class VehicleManager : MonoBehaviour
         public bool isFront;
         public bool isLeft;
         public bool isDriven;
+        public bool detached;
         public WheelFrictionCurve baseForwardFriction;
         public WheelFrictionCurve baseSidewaysFriction;
     }
@@ -169,6 +170,20 @@ public class VehicleManager : MonoBehaviour
         brakeInput = Mathf.Clamp01(brake);
         steerInput = Mathf.Clamp(steer, -1f, 1f);
         handbrakeInput = handbrake;
+    }
+
+    public int WheelCount => wheels.Length;
+    public WheelCollider GetWheelCollider(int index) => wheels[index].collider;
+    public Transform GetWheelMesh(int index) => wheels[index].mesh;
+    public bool IsWheelDetached(int index) => wheels[index].detached;
+
+    /// <summary>Stops simulating the wheel and moving its mesh, leaving the mesh free to be handed to physics.</summary>
+    public void DetachWheel(int index)
+    {
+        if (wheels[index].detached) return;
+
+        wheels[index].detached = true;
+        wheels[index].collider.enabled = false;
     }
 
     void Awake()
@@ -529,6 +544,8 @@ public class VehicleManager : MonoBehaviour
     {
         foreach (Axle axle in axles)
         {
+            if (wheels[axle.left].detached || wheels[axle.right].detached) continue;
+
             WheelCollider left = wheels[axle.left].collider;
             WheelCollider right = wheels[axle.right].collider;
 
@@ -562,7 +579,7 @@ public class VehicleManager : MonoBehaviour
     {
         foreach (Wheel w in wheels)
         {
-            if (w.mesh == null) continue;
+            if (w.mesh == null || w.detached) continue;
             w.collider.GetWorldPose(out Vector3 position, out Quaternion rotation);
             w.mesh.SetPositionAndRotation(position, rotation);
         }
