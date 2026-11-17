@@ -121,6 +121,8 @@ public class VehicleManager : MonoBehaviour
     public float SlipAngle { get; private set; }
     /// <summary>How hard the engine is being driven: 1 = full forward, -1 = full reverse.</summary>
     public float DriveInput { get; private set; }
+    /// <summary>True while any rear wheelspin smoke is emitting.</summary>
+    public bool IsWheelSpinSmoking { get; private set; }
 
     private struct Wheel
     {
@@ -344,13 +346,14 @@ public class VehicleManager : MonoBehaviour
     private void UpdateWheelSmoke()
     {
         float smokeSize = Mathf.Lerp(smokeMinSize, smokeMaxSize, rb.linearVelocity.magnitude / (topSpeed / 3.6f));
+        IsWheelSpinSmoking = false;
 
         for (int i = 0; i < wheels.Length; i++)
         {
             bool grounded = wheels[i].collider.GetGroundHit(out WheelHit hit);
             UpdateSmoke(wheels[i].smoke, ref wheels[i].smokeTimer,
                 grounded && Mathf.Abs(hit.sidewaysSlip) > smokeSidewaysSlip);
-            UpdateSmoke(wheels[i].spinSmoke, ref wheels[i].spinSmokeTimer,
+            IsWheelSpinSmoking |= UpdateSmoke(wheels[i].spinSmoke, ref wheels[i].spinSmokeTimer,
                 grounded && wheels[i].isDriven && DriveInput > 0f
                 && wheels[i].collider.rpm > 0f && -hit.forwardSlip > smokeForwardSlip);
 
@@ -362,14 +365,16 @@ public class VehicleManager : MonoBehaviour
         }
     }
 
-    private void UpdateSmoke(ParticleSystem smoke, ref float timer, bool sliding)
+    // Returns whether the smoke is emitting.
+    private bool UpdateSmoke(ParticleSystem smoke, ref float timer, bool sliding)
     {
-        if (smoke == null) return;
+        if (smoke == null) return false;
 
         timer = sliding ? smokeLingerTime : timer - Time.fixedDeltaTime;
 
         ParticleSystem.EmissionModule emission = smoke.emission;
         emission.enabled = sliding || timer > 0f;
+        return emission.enabled;
     }
 
     private void UpdateDrift()
