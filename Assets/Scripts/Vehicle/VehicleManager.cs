@@ -123,6 +123,8 @@ public class VehicleManager : MonoBehaviour
     public float DriveInput { get; private set; }
     /// <summary>True while any rear wheelspin smoke is emitting.</summary>
     public bool IsWheelSpinSmoking { get; private set; }
+    /// <summary>Raised for every body collision, with the sudden change in the car's speed it caused, in km/h.</summary>
+    public event System.Action<float> Impacted;
 
     private struct Wheel
     {
@@ -356,6 +358,15 @@ public class VehicleManager : MonoBehaviour
 
         if (IsGrounded)
             rb.AddForce(-transform.up * (downforce * rb.linearVelocity.sqrMagnitude));
+    }
+
+    void OnCollisionEnter(Collision collision) => RaiseImpact(collision);
+    void OnCollisionStay(Collision collision) => RaiseImpact(collision);
+
+    private void RaiseImpact(Collision collision)
+    {
+        // Measured as the car's change in speed, so light objects barely register however fast they're hit.
+        Impacted?.Invoke(collision.impulse.magnitude / rb.mass * 3.6f);
     }
 
     private void UpdateWheelSmoke()

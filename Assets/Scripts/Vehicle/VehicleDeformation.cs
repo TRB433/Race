@@ -20,6 +20,12 @@ public class VehicleDeformation : MonoBehaviour
     [Tooltip("Meshes to dent. Leave empty to use every mesh on the car except the wheels. The model needs Read/Write enabled in its import settings.")]
     [SerializeField] private MeshFilter[] bodyMeshes;
 
+    [Header("Impact Effects")]
+    [Tooltip("Particle effect prefabs, all spawned together at the point of every impact that dents the body. Each is removed once it has finished playing. Their forward (Z) axis is turned to point away from the car.")]
+    [SerializeField] private GameObject[] impactEffects;
+    [Tooltip("Shortest time between impact effects, in seconds, so hard contact lasting several physics steps doesn't spawn them every step.")]
+    [SerializeField, Min(0f)] private float effectCooldown = 0.2f;
+
     private class DeformableMesh
     {
         public Transform transform;
@@ -33,6 +39,7 @@ public class VehicleDeformation : MonoBehaviour
     private Rigidbody rb;
     private readonly List<DeformableMesh> meshes = new List<DeformableMesh>();
     private readonly ContactPoint[] contacts = new ContactPoint[MaxContacts];
+    private float nextEffectTime;
 
     void Awake()
     {
@@ -102,9 +109,49 @@ public class VehicleDeformation : MonoBehaviour
         if (normal.sqrMagnitude < 1e-6f) return;
 
         point /= contactCount;
-        Vector3 push = normal.normalized * ((impactSpeed - minImpactSpeed) * dentPerKmh);
+        normal.Normalize();
+        Vector3 push = normal * ((impactSpeed - minImpactSpeed) * dentPerKmh);
         foreach (DeformableMesh body in meshes)
             Dent(body, point, push);
+
+        SpawnEffects(point, -normal);
+    }
+
+    private void SpawnEffects(Vector3 point, Vector3 outward)
+    {
+        if (impactEffects == null || Time.time < nextEffectTime) return;
+        nextEffectTime = Time.time + effectCooldown;
+
+        Quaternion rotation = Quaternion.LookRotation(outward);
+        foreach (GameObject prefab in impactEffects)
+        {
+            if (prefab == null) continue;
+            GameObject effect = Instantiate(prefab, point, rotation);
+            Destroy(effect, PlayTime(effect));
+        }
+    }
+
+    // How long until every particle system in the effect has finished emitting and its last particle has died.
+    private static float PlayTime(GameObject effect)
+    {
+        float longest = 0f;
+        foreach (ParticleSystem system in effect.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            ParticleSystem.MainModule main = system.main;
+            float time = MaxValue(main.startDelay) + main.duration + MaxValue(main.startLifetime);
+            longest = Mathf.Max(longest, time / Mathf.Max(main.simulationSpeed, 0.01f));
+        }
+        return longest;
+    }
+
+    private static float MaxValue(ParticleSystem.MinMaxCurve value)
+    {
+        switch (value.mode)
+        {
+            case ParticleSystemCurveMode.Constant: return value.constant;
+            case ParticleSystemCurveMode.TwoConstants: return value.constantMax;
+            default: return value.curveMultiplier;
+        }
     }
 
     private void Dent(DeformableMesh body, Vector3 point, Vector3 push)

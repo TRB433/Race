@@ -2730,8 +2730,8 @@ MonoBehaviour:
   driftFrontGrip: 0.9
   driftRearGrip: 0.8
   driftGripBlendTime: 0.15
-  suspensionFrequency: 1.7
-  suspensionDamping: 0.3
+  suspensionFrequency: 1
+  suspensionDamping: 0.55
   centerOfMassOffset: {x: 0, y: -0.35, z: 0}
   frontAntiRoll: 3000
   rearAntiRoll: 2000
@@ -2785,6 +2785,10 @@ MonoBehaviour:
   dentRadius: 0.8
   maxDeformation: 0.7
   bodyMeshes: []
+  impactEffects:
+  - {fileID: 5900329430099210910, guid: 0e7e4cec592a5bb428c23beabd36f9d5, type: 3}
+  - {fileID: 9163780311545628144, guid: da8359bcb5f7eb017a432e0275c9d7fb, type: 3}
+  effectCooldown: 0.2
 --- !u!1 &255266203
 GameObject:
   m_ObjectHideFlags: 0
@@ -3066,6 +3070,12 @@ MonoBehaviour:
   rollPerOffset: 3
   shakeAngle: 0.25
   shakeFrequency: 15
+  minImpactSpeed: 30
+  fullImpactSpeed: 90
+  impactShakeAngle: 6
+  impactShakeOffset: {x: 0.1, y: 0.1, z: 0.05}
+  impactShakeFrequency: 25
+  impactShakeDuration: 0.8
   collisionMask:
     serializedVersion: 2
     m_Bits: 4294967295

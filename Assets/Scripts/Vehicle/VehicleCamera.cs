@@ -66,6 +66,19 @@ public class VehicleCamera : MonoBehaviour
     [SerializeField, Min(0f)] private float shakeAngle = 0.25f;
     [SerializeField, Min(0f)] private float shakeFrequency = 15f;
 
+    [Header("Impact Shake")]
+    [Tooltip("Sudden change in the car's speed from a single hit, in km/h, below which the camera doesn't shake.")]
+    [SerializeField, Min(0f)] private float minImpactSpeed = 15f;
+    [Tooltip("Change in speed, in km/h, that gives the strongest shake.")]
+    [SerializeField, Min(0f)] private float fullImpactSpeed = 60f;
+    [Tooltip("Rotational shake from the hardest hits, in degrees.")]
+    [SerializeField, Min(0f)] private float impactShakeAngle = 6f;
+    [Tooltip("Positional shake from the hardest hits on each axis, in metres.")]
+    [SerializeField] private Vector3 impactShakeOffset = new Vector3(0.3f, 0.3f, 0.15f);
+    [SerializeField, Min(0f)] private float impactShakeFrequency = 25f;
+    [Tooltip("Seconds for the strongest shake to die away. Lighter hits die away sooner.")]
+    [SerializeField, Min(0.01f)] private float impactShakeDuration = 0.8f;
+
     [Header("Collision")]
     [SerializeField] private LayerMask collisionMask = ~0;
     [SerializeField, Min(0f)] private float collisionRadius = 0.3f;
@@ -80,6 +93,8 @@ public class VehicleCamera : MonoBehaviour
     private float yaw;
     private float pivotHeight;
     private float shakeWeight;
+    // 0..1, kicked up by hits and fading back to 0.
+    private float trauma;
     private readonly RaycastHit[] hits = new RaycastHit[16];
 
     void Awake()
@@ -96,9 +111,16 @@ public class VehicleCamera : MonoBehaviour
         SetTarget(target);
     }
 
+    void OnDestroy()
+    {
+        if (target != null) target.Impacted -= OnImpact;
+    }
+
     public void SetTarget(VehicleManager vehicle)
     {
+        if (target != null) target.Impacted -= OnImpact;
         target = vehicle;
+        target.Impacted += OnImpact;
         body = vehicle.GetComponent<Rigidbody>();
 
         if (body.interpolation == RigidbodyInterpolation.None)
@@ -116,8 +138,16 @@ public class VehicleCamera : MonoBehaviour
         offset = Vector3.zero;
         offsetVelocity = Vector3.zero;
         pivotHeight = target.transform.position.y;
+        trauma = 0f;
         if (TryGetFlatDirection(target.transform.forward, out Vector3 heading))
             yaw = Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg;
+    }
+
+    // Takes the strongest recent hit rather than adding them up, so scraping along a wall doesn't build to a full shake.
+    private void OnImpact(float impactSpeed)
+    {
+        float strength = Mathf.InverseLerp(minImpactSpeed, Mathf.Max(fullImpactSpeed, minImpactSpeed + 0.01f), impactSpeed);
+        trauma = Mathf.Max(trauma, strength);
     }
 
     void FixedUpdate()
@@ -176,6 +206,21 @@ public class VehicleCamera : MonoBehaviour
 
         Quaternion rotation = Quaternion.LookRotation(lookPoint - position, Vector3.up)
             * Quaternion.Euler(shakePitch, shakeYaw, roll);
+
+        if (trauma > 0f)
+        {
+            // Squared so heavy hits feel violent while light ones stay subtle.
+            float impact = trauma * trauma;
+            float it = Time.time * impactShakeFrequency;
+            rotation *= Quaternion.Euler(
+                Noise(it, 0.19f) * impactShakeAngle * impact,
+                Noise(it, 0.43f) * impactShakeAngle * impact,
+                Noise(it, 0.83f) * impactShakeAngle * impact);
+            position += rotation * Vector3.Scale(impactShakeOffset,
+                new Vector3(Noise(it, 0.29f), Noise(it, 0.61f), Noise(it, 0.97f))) * impact;
+            trauma = Mathf.Max(0f, trauma - dt / impactShakeDuration);
+        }
+
         transform.SetPositionAndRotation(position, rotation);
 
         cam.fieldOfView = Mathf.Clamp(baseFov + topSpeedFovBoost * effect - offset.z * fovPerOffset, 1f, 179f);
@@ -241,4 +286,7 @@ public class VehicleCamera : MonoBehaviour
     }
 
     private static float Damp(float rate, float dt) => 1f - Mathf.Exp(-rate * dt);
+
+    // Perlin noise remapped to roughly -1..1.
+    private static float Noise(float t, float row) => (Mathf.PerlinNoise(t, row) - 0.5f) * 2f;
 }
