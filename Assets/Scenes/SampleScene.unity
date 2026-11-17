@@ -2768,6 +2768,23 @@ MonoBehaviour:
   wheelWidth: 0.18
   ejectSpeed: 1
   wheelMaterial: {fileID: 0}
+--- !u!114 &210385314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 210385308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 251481596f7048f9284a61ff916f3f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VehicleDeformation
+  minImpactSpeed: 10
+  dentPerKmh: 0.01
+  dentRadius: 0.8
+  maxDeformation: 0.7
+  bodyMeshes: []
 --- !u!1 &255266203
 GameObject:
   m_ObjectHideFlags: 0
@@ -3400,6 +3417,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 210385313}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 210385314}
     - targetCorrespondingSourceObject: {fileID: 635547659545568360, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 113669991}

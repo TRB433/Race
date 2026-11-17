@@ -125,8 +125,8 @@ public class VehicleWheelDetach : MonoBehaviour
         return false;
     }
 
-    // The car model's meshes aren't readable at runtime, so a detached wheel collides as a simple cylinder,
-    // built in the wheel mesh's local space so it lines up whatever that transform's scale and rotation.
+    // A detached wheel collides as a simple cylinder, built in the wheel mesh's local space
+    // so it lines up whatever that transform's scale and rotation.
     private static Mesh BuildCylinder(Transform space, Vector3 centre, Vector3 axle, float radius, float width)
     {
         Vector3 u = Vector3.Cross(axle, Mathf.Abs(axle.y) < 0.9f ? Vector3.up : Vector3.forward).normalized;
