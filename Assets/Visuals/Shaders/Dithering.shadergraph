@@ -303,12 +303,12 @@
 
 {
     "m_SGVersion": 0,
-    "m_Type": "UnityEditor.Rendering.Universal.UniversalSampleBufferNode",
+    "m_Type": "UnityEditor.Rendering.HighDefinition.HDSampleBufferNode",
     "m_ObjectId": "2d5f1078edac417d9cc26087df268d95",
     "m_Group": {
         "m_Id": ""
     },
-    "m_Name": "URP Sample Buffer",
+    "m_Name": "HD Sample Buffer",
     "m_DrawState": {
         "m_Expanded": true,
         "m_Position": {
@@ -330,7 +330,11 @@
     "synonyms": [
         "normal",
         "motion vector",
-        "blit"
+        "smoothness",
+        "postprocessinput",
+        "issky",
+        "thickness",
+        "underwater"
     ],
     "m_Precision": 0,
     "m_PreviewExpanded": true,
@@ -339,12 +343,12 @@
     "m_CustomColors": {
         "m_SerializableColors": []
     },
-    "m_BufferType": 2
+    "m_BufferType": 4
 }
 
 {
     "m_SGVersion": 0,
-    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalFullscreenSubTarget",
+    "m_Type": "UnityEditor.Rendering.HighDefinition.ShaderGraph.HDFullscreenSubTarget",
     "m_ObjectId": "30d9ba8fa78e4124b19187800affe975"
 }
 
@@ -503,33 +507,23 @@
 }
 
 {
-    "m_SGVersion": 1,
-    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalTarget",
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.Rendering.HighDefinition.ShaderGraph.HDTarget",
     "m_ObjectId": "62ae98a4bb9d42f1b1db1e99e297357f",
-    "m_Datas": [
-        {
-            "m_Id": "1d10f5c7c8e34137a929c0fdf348cbf7"
-        }
-    ],
     "m_ActiveSubTarget": {
         "m_Id": "30d9ba8fa78e4124b19187800affe975"
     },
-    "m_AllowMaterialOverride": false,
-    "m_SurfaceType": 0,
-    "m_ZTestMode": 4,
-    "m_ZWriteControl": 0,
-    "m_AlphaMode": 0,
-    "m_RenderFace": 2,
-    "m_AlphaClip": false,
-    "m_CastShadows": true,
-    "m_ReceiveShadows": true,
-    "m_DisableTint": false,
-    "m_Sort3DAs2DCompatible": false,
-    "m_AdditionalMotionVectorMode": 0,
-    "m_AlembicMotionVectors": false,
-    "m_SupportsLODCrossFade": false,
+    "m_Datas": [
+        {
+            "m_Id": "1d10f5c7c8e34137a929c0fdf348cbf7"
+        },
+        {
+            "m_Id": "e88f707d27574847b4edb1346288207a"
+        }
+    ],
     "m_CustomEditorGUI": "",
-    "m_SupportVFX": false
+    "m_SupportVFX": false,
+    "m_SupportLineRendering": false
 }
 
 {
@@ -1219,5 +1213,12 @@
         "w": 0.0
     },
     "m_LiteralMode": false
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.Rendering.HighDefinition.ShaderGraph.HDFullscreenData",
+    "m_ObjectId": "e88f707d27574847b4edb1346288207a",
+    "m_ShowOnlyHDStencilBits": true
 }
 
