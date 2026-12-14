@@ -365,10 +365,10 @@
     "m_StageCapability": 3,
     "m_CustomBinding": "",
     "m_Value": {
-        "x": 32.0,
-        "y": 32.0,
-        "z": 32.0,
-        "w": 32.0
+        "x": 96.0,
+        "y": 96.0,
+        "z": 96.0,
+        "w": 96.0
     },
     "m_DefaultValue": {
         "x": 0.0,
@@ -392,10 +392,10 @@
     "m_StageCapability": 3,
     "m_CustomBinding": "",
     "m_Value": {
-        "e00": 32.0,
-        "e01": 32.0,
-        "e02": 32.0,
-        "e03": 32.0,
+        "e00": 96.0,
+        "e01": 96.0,
+        "e02": 96.0,
+        "e03": 96.0,
         "e10": 2.0,
         "e11": 2.0,
         "e12": 2.0,
@@ -1040,6 +1040,13 @@
 
 {
     "m_SGVersion": 0,
+    "m_Type": "UnityEditor.Rendering.HighDefinition.ShaderGraph.HDFullscreenData",
+    "m_ObjectId": "e88f707d27574847b4edb1346288207a",
+    "m_ShowOnlyHDStencilBits": true
+}
+
+{
+    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.CategoryData",
     "m_ObjectId": "ecd1162305664cb080be2c0fbe102cee",
     "m_Name": "",
@@ -1213,12 +1220,5 @@
         "w": 0.0
     },
     "m_LiteralMode": false
-}
-
-{
-    "m_SGVersion": 0,
-    "m_Type": "UnityEditor.Rendering.HighDefinition.ShaderGraph.HDFullscreenData",
-    "m_ObjectId": "e88f707d27574847b4edb1346288207a",
-    "m_ShowOnlyHDStencilBits": true
 }
 
