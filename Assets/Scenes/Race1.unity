@@ -7205,7 +7205,7 @@ MonoBehaviour:
         z: 5.0357695
       Rotation:
         value:
-          x: -0.0018251698
+          x: -0.00182517
           y: 0.99955267
           z: 0.019873472
           w: -0.022275088
@@ -7515,8 +7515,210 @@ MonoBehaviour:
       m_Data: []
     m_ObjectData:
       m_Data: []
+  - m_EditModeType: 1
+    m_Knots:
+    - Position:
+        x: 37.666443
+        y: 7.463456
+        z: -99.987854
+      TangentIn:
+        x: -0
+        y: -0
+        z: -1.8735275
+      TangentOut:
+        x: 0
+        y: 0
+        z: 1.8735275
+      Rotation:
+        value:
+          x: -0.08591792
+          y: 0.7164576
+          z: 0.04942615
+          w: -0.6905532
+    - Position:
+        x: 18.968689
+        y: 6.567192
+        z: -100.763245
+      TangentIn:
+        x: -0
+        y: -0
+        z: -6.693092
+      TangentOut:
+        x: 0
+        y: 0
+        z: 7.8526583
+      Rotation:
+        value:
+          x: -0.045846637
+          y: 0.7538953
+          z: 0.05399766
+          w: -0.6531648
+    - Position:
+        x: -5.9680786
+        y: 8.903001
+        z: -106.910645
+      TangentIn:
+        x: -0
+        y: -0
+        z: -8.7431965
+      TangentOut:
+        x: 0
+        y: 0
+        z: 9.08543
+      Rotation:
+        value:
+          x: 0.016390348
+          y: 0.7707622
+          z: 0.07172534
+          w: -0.63286054
+    - Position:
+        x: -33.131897
+        y: 13.679002
+        z: -110.75964
+      TangentIn:
+        x: -0
+        y: -0
+        z: -9.081482
+      TangentOut:
+        x: 0
+        y: 0
+        z: 8.73507
+      Rotation:
+        value:
+          x: -0.057687666
+          y: 0.77391
+          z: 0.15565155
+          w: -0.6111531
+    - Position:
+        x: -57.556458
+        y: 18.021255
+        z: -117.713684
+      TangentIn:
+        x: -0
+        y: -0
+        z: -7.406585
+      TangentOut:
+        x: 0
+        y: 0
+        z: 12.005069
+      Rotation:
+        value:
+          x: 0.024344139
+          y: -0.5050161
+          z: -0.054361492
+          w: 0.8610522
+    - Position:
+        x: -75.729004
+        y: 7.838831
+        z: -53.312134
+      TangentIn:
+        x: 0
+        y: 0
+        z: -15.243733
+      TangentOut:
+        x: 0
+        y: 0
+        z: 15.243733
+      Rotation:
+        value:
+          x: 0.04534608
+          y: -0.054363072
+          z: -0.025849896
+          w: 0.9971561
+    - Position:
+        x: -58.856262
+        y: 4.200547
+        z: -27.279663
+      TangentIn:
+        x: -0
+        y: -0
+        z: -9.047933
+      TangentOut:
+        x: 0
+        y: 0
+        z: 7.4350953
+      Rotation:
+        value:
+          x: 0.05137425
+          y: 0.41068488
+          z: -0.015761804
+          w: 0.91019243
+    - Position:
+        x: -39.937073
+        y: 2.3311088
+        z: -18.145447
+      TangentIn:
+        x: -0
+        y: -0
+        z: -8.300265
+      TangentOut:
+        x: 0
+        y: 0
+        z: 11.964806
+      Rotation:
+        value:
+          x: 0.054519333
+          y: 0.5347938
+          z: 0.017575428
+          w: 0.8430388
+    - Position:
+        x: -0.059753418
+        y: -0.19278216
+        z: -0.13903809
+      TangentIn:
+        x: -0
+        y: -0
+        z: -4.3826947
+      TangentOut:
+        x: 0
+        y: 0
+        z: 4.3826947
+      Rotation:
+        value:
+          x: 0.048161935
+          y: 0.54060537
+          z: 0.021538656
+          w: 0.83962035
+    m_MetaData:
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 2
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    - Mode: 0
+      Tension: 0.5
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
   m_Knots:
-    m_KnotsLink: []
+    m_KnotsLink:
+    - Knots:
+      - Spline: 1
+        Knot: 0
+      - Spline: 0
+        Knot: 7
+    - Knots:
+      - Spline: 0
+        Knot: 0
+      - Spline: 1
+        Knot: 8
 --- !u!4 &1237075153
 Transform:
   m_ObjectHideFlags: 0
@@ -10282,75 +10484,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &2016126785
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.05
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.05
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.05
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 881.11
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 12.3
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 871.58
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
-      propertyPath: m_Name
-      value: DeadTree
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: b81c9aba71ecd3a579ccf1e427b98a94, type: 3}
 --- !u!1 &2103919310 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -7706173353759251257, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
@@ -10465,4 +10598,3 @@ SceneRoots:
   - {fileID: 632306873}
   - {fileID: 1237075153}
   - {fileID: 210759505}
-  - {fileID: 2016126785}
