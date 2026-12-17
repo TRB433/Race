@@ -330,7 +330,7 @@ MonoBehaviour:
     m_Value: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   tint:
     m_OverrideState: 1
-    m_Value: {r: 0.4575472, g: 1, b: 0.9898937, a: 1}
+    m_Value: {r: 1, g: 0.7216981, b: 0.9445975, a: 1}
   maxFogDistance:
     m_OverrideState: 0
     m_Value: 5000
@@ -351,7 +351,7 @@ MonoBehaviour:
     m_Value: 50
   meanFreePath:
     m_OverrideState: 1
-    m_Value: 12
+    m_Value: 20
   enableVolumetricFog:
     m_OverrideState: 1
     m_Value: 1
