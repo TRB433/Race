@@ -1,0 +1,107 @@
+{
+  "units": "metres",
+  "texture_size": "32x32",
+  "items": [
+    {
+      "name": "Blackthorn_Bare",
+      "texture": "Bark_Grey",
+      "triangles": [
+        448,
+        224
+      ],
+      "dimensions_blender_xyz": [
+        1.4236,
+        1.4068,
+        1.4961
+      ]
+    },
+    {
+      "name": "Bramble_Dead",
+      "texture": "Bark_Grey",
+      "triangles": [
+        320,
+        160
+      ],
+      "dimensions_blender_xyz": [
+        1.5194,
+        1.7508,
+        0.7051
+      ]
+    },
+    {
+      "name": "Scrub_WindBent",
+      "texture": "Bark_Grey",
+      "triangles": [
+        448,
+        224
+      ],
+      "dimensions_blender_xyz": [
+        1.7332,
+        1.5902,
+        1.4816
+      ]
+    },
+    {
+      "name": "Hawthorn_Compact",
+      "texture": "Leaf_Hawthorn",
+      "triangles": [
+        112,
+        56
+      ],
+      "dimensions_blender_xyz": [
+        1.7332,
+        1.559,
+        1.4
+      ]
+    },
+    {
+      "name": "Bramble_Low",
+      "texture": "Leaf_Bramble",
+      "triangles": [
+        88,
+        44
+      ],
+      "dimensions_blender_xyz": [
+        2.3895,
+        1.4356,
+        0.88
+      ]
+    },
+    {
+      "name": "Nettles_Cross",
+      "texture": "Nettle",
+      "triangles": [
+        4
+      ],
+      "dimensions_blender_xyz": [
+        0.6007,
+        0.6007,
+        0.72
+      ]
+    },
+    {
+      "name": "CowParsley_Dead_Cross",
+      "texture": "Umbel_Dry",
+      "triangles": [
+        4
+      ],
+      "dimensions_blender_xyz": [
+        0.7558,
+        0.7558,
+        1.05
+      ]
+    },
+    {
+      "name": "Grass_Rough_Cross",
+      "texture": "Grass_Dull",
+      "triangles": [
+        4
+      ],
+      "dimensions_blender_xyz": [
+        0.6976,
+        0.6976,
+        0.52
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "items": [
+    {
+      "name": "Bush_Green_Full",
+      "texture": "Leaves_Green",
+      "triangles": [
+        120,
+        90,
+        60
+      ],
+      "dimensions_blender_xyz": [
+        2.1829,
+        1.8464,
+        1.4641
+      ]
+    },
+    {
+      "name": "Scrub_Green_Tall",
+      "texture": "Leaves_Green",
+      "triangles": [
+        96,
+        72,
+        48
+      ],
+      "dimensions_blender_xyz": [
+        1.485,
+        1.3424,
+        1.95
+      ]
+    },
+    {
+      "name": "Bramble_Green_Wide",
+      "texture": "Leaves_Green",
+      "triangles": [
+        88,
+        66,
+        44
+      ],
+      "dimensions_blender_xyz": [
+        2.7943,
+        1.4712,
+        0.8111
+      ]
+    },
+    {
+      "name": "Bush_Dry_Full",
+      "texture": "Leaves_Dry",
+      "triangles": [
+        120,
+        90,
+        60
+      ],
+      "dimensions_blender_xyz": [
+        2.1829,
+        1.8464,
+        1.4677
+      ]
+    },
+    {
+      "name": "Bramble_Dry_Wide",
+      "texture": "Leaves_Dry",
+      "triangles": [
+        88,
+        66,
+        44
+      ],
+      "dimensions_blender_xyz": [
+        2.8335,
+        1.4633,
+        0.8315
+      ]
+    },
+    {
+      "name": "Weeds_Green_Cross",
+      "texture": "Weeds_Green",
+      "triangles": [
+        6
+      ],
+      "dimensions_blender_xyz": [
+        0.9171,
+        0.9361,
+        0.85
+      ]
+    },
+    {
+      "name": "Weeds_Dry_Cross",
+      "texture": "Weeds_Dry",
+      "triangles": [
+        6
+      ],
+      "dimensions_blender_xyz": [
+        0.9171,
+        0.9361,
+        1.1
+      ]
+    },
+    {
+      "name": "Twigs_Dry_Cross",
+      "texture": "Twigs_Dry",
+      "triangles": [
+        4
+      ],
+      "dimensions_blender_xyz": [
+        0.9171,
+        0.9171,
+        1.35
+      ]
+    }
+  ]
+}
