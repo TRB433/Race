@@ -1,0 +1,146 @@
+[
+  {
+    "mesh": "Oak_Field_LOD0",
+    "triangles": 827,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Oak_Field_LOD1",
+    "triangles": 481,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Oak_Field_LOD2",
+    "triangles": 265,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Ash_Tall_LOD0",
+    "triangles": 957,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Ash_Tall_LOD1",
+    "triangles": 590,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Ash_Tall_LOD2",
+    "triangles": 286,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Oak_Lane_LOD0",
+    "triangles": 827,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Oak_Lane_LOD1",
+    "triangles": 481,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Oak_Lane_LOD2",
+    "triangles": 265,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Hawthorn_Hedge_LOD0",
+    "triangles": 741,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Hawthorn_Hedge_LOD1",
+    "triangles": 458,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Hawthorn_Hedge_LOD2",
+    "triangles": 224,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Birch_Young_LOD0",
+    "triangles": 627,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Birch_Young_LOD1",
+    "triangles": 352,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Birch_Young_LOD2",
+    "triangles": 198,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Beech_Dry_LOD0",
+    "triangles": 611,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Beech_Dry_LOD1",
+    "triangles": 327,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Beech_Dry_LOD2",
+    "triangles": 255,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Ash_Dead_LOD0",
+    "triangles": 691,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Ash_Dead_LOD1",
+    "triangles": 386,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Ash_Dead_LOD2",
+    "triangles": 240,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Hawthorn_Dead_LOD0",
+    "triangles": 559,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Hawthorn_Dead_LOD1",
+    "triangles": 308,
+    "uvs": "valid",
+    "geometry": "valid"
+  },
+  {
+    "mesh": "Hawthorn_Dead_LOD2",
+    "triangles": 196,
+    "uvs": "valid",
+    "geometry": "valid"
+  }
+]

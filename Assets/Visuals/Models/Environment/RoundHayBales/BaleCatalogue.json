@@ -1,0 +1,102 @@
+{
+  "bales": [
+    {
+      "name": "HayBale_Round",
+      "triangles": [
+        96,
+        64,
+        24
+      ],
+      "dimensions_blender_xyz": [
+        1.4592,
+        1.2,
+        1.4555
+      ],
+      "radius": 0.75,
+      "width": 1.2,
+      "bale_positions": [
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "HayBale_Small",
+      "triangles": [
+        96,
+        64,
+        24
+      ],
+      "dimensions_blender_xyz": [
+        1.1121,
+        1.0,
+        1.1201
+      ],
+      "radius": 0.575,
+      "width": 1.0,
+      "bale_positions": [
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "HayBale_Weathered",
+      "triangles": [
+        96,
+        64,
+        24
+      ],
+      "dimensions_blender_xyz": [
+        1.554,
+        1.3,
+        1.4331
+      ],
+      "radius": 0.8,
+      "width": 1.3,
+      "bale_positions": [
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "HayBales_Stack3",
+      "triangles": [
+        288,
+        192,
+        72
+      ],
+      "dimensions_blender_xyz": [
+        2.9455,
+        1.25,
+        2.7211
+      ],
+      "radius": 0.75,
+      "width": 1.2,
+      "bale_positions": [
+        [
+          -0.74,
+          0,
+          0
+        ],
+        [
+          0.74,
+          0.05,
+          0
+        ],
+        [
+          0,
+          0.02,
+          1.26
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "texture": "128x64 atlas of eight 32x32 tiles",
+  "units": "metres",
+  "trees": [
+    {
+      "name": "Oak_Field",
+      "triangles": [
+        827,
+        481,
+        265
+      ],
+      "dimensions_blender_xyz": [
+        18.056,
+        14.6,
+        11.988
+      ],
+      "collider_radius": 0.46,
+      "collider_height": 3.7,
+      "lod_meshes": [
+        "Oak_Field_LOD0",
+        "Oak_Field_LOD1",
+        "Oak_Field_LOD2"
+      ]
+    },
+    {
+      "name": "Ash_Tall",
+      "triangles": [
+        957,
+        590,
+        286
+      ],
+      "dimensions_blender_xyz": [
+        13.394,
+        13.568,
+        16.02
+      ],
+      "collider_radius": 0.34,
+      "collider_height": 4.4,
+      "lod_meshes": [
+        "Ash_Tall_LOD0",
+        "Ash_Tall_LOD1",
+        "Ash_Tall_LOD2"
+      ]
+    },
+    {
+      "name": "Oak_Lane",
+      "triangles": [
+        827,
+        481,
+        265
+      ],
+      "dimensions_blender_xyz": [
+        15.472,
+        11.958,
+        11.376
+      ],
+      "collider_radius": 0.46,
+      "collider_height": 3.7,
+      "lod_meshes": [
+        "Oak_Lane_LOD0",
+        "Oak_Lane_LOD1",
+        "Oak_Lane_LOD2"
+      ]
+    },
+    {
+      "name": "Hawthorn_Hedge",
+      "triangles": [
+        741,
+        458,
+        224
+      ],
+      "dimensions_blender_xyz": [
+        8.415,
+        6.921,
+        4.978
+      ],
+      "collider_radius": 0.2,
+      "collider_height": 1.65,
+      "lod_meshes": [
+        "Hawthorn_Hedge_LOD0",
+        "Hawthorn_Hedge_LOD1",
+        "Hawthorn_Hedge_LOD2"
+      ]
+    },
+    {
+      "name": "Birch_Young",
+      "triangles": [
+        627,
+        352,
+        198
+      ],
+      "dimensions_blender_xyz": [
+        6.65,
+        5.882,
+        9.711
+      ],
+      "collider_radius": 0.14,
+      "collider_height": 2.8,
+      "lod_meshes": [
+        "Birch_Young_LOD0",
+        "Birch_Young_LOD1",
+        "Birch_Young_LOD2"
+      ]
+    },
+    {
+      "name": "Beech_Dry",
+      "triangles": [
+        611,
+        327,
+        255
+      ],
+      "dimensions_blender_xyz": [
+        9.628,
+        7.699,
+        8.811
+      ],
+      "collider_radius": 0.22,
+      "collider_height": 2.2,
+      "lod_meshes": [
+        "Beech_Dry_LOD0",
+        "Beech_Dry_LOD1",
+        "Beech_Dry_LOD2"
+      ]
+    },
+    {
+      "name": "Ash_Dead",
+      "triangles": [
+        691,
+        386,
+        240
+      ],
+      "dimensions_blender_xyz": [
+        10.034,
+        10.473,
+        13.471
+      ],
+      "collider_radius": 0.34,
+      "collider_height": 4.4,
+      "lod_meshes": [
+        "Ash_Dead_LOD0",
+        "Ash_Dead_LOD1",
+        "Ash_Dead_LOD2"
+      ]
+    },
+    {
+      "name": "Hawthorn_Dead",
+      "triangles": [
+        559,
+        308,
+        196
+      ],
+      "dimensions_blender_xyz": [
+        5.325,
+        4.48,
+        4.46
+      ],
+      "collider_radius": 0.2,
+      "collider_height": 1.65,
+      "lod_meshes": [
+        "Hawthorn_Dead_LOD0",
+        "Hawthorn_Dead_LOD1",
+        "Hawthorn_Dead_LOD2"
+      ]
+    }
+  ]
+}

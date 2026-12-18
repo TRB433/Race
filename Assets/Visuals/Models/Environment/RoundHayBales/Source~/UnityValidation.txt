@@ -1,0 +1,13 @@
+Unity 6000.6.5f1
+HayBale_Round LOD0: 96 triangles; bounds (1.46, 1.46, 1.20)
+HayBale_Round LOD1: 64 triangles; bounds (1.40, 1.39, 1.20)
+HayBale_Round LOD2: 24 triangles; bounds (1.50, 1.31, 1.20)
+HayBale_Small LOD0: 96 triangles; bounds (1.11, 1.12, 1.00)
+HayBale_Small LOD1: 64 triangles; bounds (1.06, 1.07, 1.00)
+HayBale_Small LOD2: 24 triangles; bounds (1.15, 1.01, 1.00)
+HayBale_Weathered LOD0: 96 triangles; bounds (1.55, 1.43, 1.30)
+HayBale_Weathered LOD1: 64 triangles; bounds (1.49, 1.38, 1.30)
+HayBale_Weathered LOD2: 24 triangles; bounds (1.60, 1.29, 1.30)
+HayBales_Stack3 LOD0: 288 triangles; bounds (2.95, 2.72, 1.25)
+HayBales_Stack3 LOD1: 192 triangles; bounds (2.88, 2.66, 1.25)
+HayBales_Stack3 LOD2: 72 triangles; bounds (2.99, 2.57, 1.25)

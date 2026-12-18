@@ -1,0 +1,86 @@
+[
+  {
+    "mesh": "HayBale_Round_LOD0",
+    "triangles": 96,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 2.00792
+  },
+  {
+    "mesh": "HayBale_Round_LOD1",
+    "triangles": 64,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 1.89299
+  },
+  {
+    "mesh": "HayBale_Round_LOD2",
+    "triangles": 24,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 1.75363
+  },
+  {
+    "mesh": "HayBale_Small_LOD0",
+    "triangles": 96,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 0.98183
+  },
+  {
+    "mesh": "HayBale_Small_LOD1",
+    "triangles": 64,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 0.92564
+  },
+  {
+    "mesh": "HayBale_Small_LOD2",
+    "triangles": 24,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 0.85887
+  },
+  {
+    "mesh": "HayBale_Weathered_LOD0",
+    "triangles": 96,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 2.25367
+  },
+  {
+    "mesh": "HayBale_Weathered_LOD1",
+    "triangles": 64,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 2.12419
+  },
+  {
+    "mesh": "HayBale_Weathered_LOD2",
+    "triangles": 24,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 1.96563
+  },
+  {
+    "mesh": "HayBales_Stack3_LOD0",
+    "triangles": 288,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 6.02375
+  },
+  {
+    "mesh": "HayBales_Stack3_LOD1",
+    "triangles": 192,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 5.67896
+  },
+  {
+    "mesh": "HayBales_Stack3_LOD2",
+    "triangles": 72,
+    "closed": true,
+    "outward_normals": true,
+    "volume": 5.26074
+  }
+]

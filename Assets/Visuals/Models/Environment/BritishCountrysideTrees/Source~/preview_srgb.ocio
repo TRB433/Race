@@ -1,0 +1,44 @@
+# Minimal linear Rec.709 / sRGB preview configuration.
+# This avoids the installed Blender 5.2 package's OCIO 2.5/2.4 mismatch.
+# It is used only for Blender previews; Unity imports the PNG as sRGB.
+ocio_profile_version: 2
+search_path: ""
+strictparsing: true
+roles:
+  reference: Linear
+  scene_linear: Linear
+  rendering: Linear
+  default: Linear
+  default_float: Linear
+  default_byte: sRGB
+  default_sequencer: sRGB
+  color_picking: sRGB
+  color_timing: Linear
+  compositing_log: Linear
+  data: Non-Color
+displays:
+  sRGB:
+    - !<View> {name: Standard, colorspace: sRGB}
+    - !<View> {name: Raw, colorspace: Non-Color}
+active_displays: [sRGB]
+active_views: [Standard, Raw]
+colorspaces:
+  - !<ColorSpace>
+    name: Linear
+    family: linear
+    bitdepth: 32f
+    isdata: false
+    allocation: uniform
+  - !<ColorSpace>
+    name: sRGB
+    family: display
+    bitdepth: 8ui
+    isdata: false
+    allocation: uniform
+    to_reference: !<ExponentWithLinearTransform> {gamma: [2.4, 2.4, 2.4, 1], offset: [0.055, 0.055, 0.055, 0]}
+  - !<ColorSpace>
+    name: Non-Color
+    family: data
+    bitdepth: 32f
+    isdata: true
+    allocation: uniform
