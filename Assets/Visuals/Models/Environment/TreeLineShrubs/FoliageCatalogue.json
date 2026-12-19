@@ -1,0 +1,118 @@
+{
+  "units": "metres",
+  "texture": "128x64 atlas, eight 32x32 tiles; same palette as BritishCountrysideTrees",
+  "items": [
+    {
+      "name": "Hazel_Large",
+      "texture": "TreeLine_Atlas",
+      "material": "TreeLine_HDRP",
+      "construction": "faceted wood and leaf cards",
+      "triangles": [
+        630,
+        290,
+        226
+      ],
+      "dimensions_blender_xyz": [
+        7.2,
+        6.0,
+        6.0
+      ]
+    },
+    {
+      "name": "Hawthorn_Large",
+      "texture": "TreeLine_Atlas",
+      "material": "TreeLine_HDRP",
+      "construction": "faceted wood and leaf cards",
+      "triangles": [
+        588,
+        272,
+        214
+      ],
+      "dimensions_blender_xyz": [
+        7.0,
+        5.8,
+        5.7
+      ]
+    },
+    {
+      "name": "Sallow_Tall",
+      "texture": "TreeLine_Atlas",
+      "material": "TreeLine_HDRP",
+      "construction": "faceted wood and leaf cards",
+      "triangles": [
+        588,
+        272,
+        214
+      ],
+      "dimensions_blender_xyz": [
+        6.4,
+        5.6,
+        8.0
+      ]
+    },
+    {
+      "name": "Blackthorn_Medium",
+      "texture": "TreeLine_Atlas",
+      "material": "TreeLine_HDRP",
+      "construction": "faceted wood and leaf cards",
+      "triangles": [
+        560,
+        260,
+        206
+      ],
+      "dimensions_blender_xyz": [
+        5.4,
+        4.4,
+        3.6
+      ]
+    },
+    {
+      "name": "Elder_Quads",
+      "texture": "TreeLine_Atlas",
+      "material": "TreeLine_HDRP",
+      "construction": "quads only",
+      "triangles": [
+        84,
+        56,
+        18
+      ],
+      "dimensions_blender_xyz": [
+        6.0,
+        4.8,
+        4.5
+      ]
+    },
+    {
+      "name": "Scrub_Quads",
+      "texture": "TreeLine_Atlas",
+      "material": "TreeLine_HDRP",
+      "construction": "quads only",
+      "triangles": [
+        84,
+        56,
+        18
+      ],
+      "dimensions_blender_xyz": [
+        4.6,
+        3.8,
+        2.8
+      ]
+    },
+    {
+      "name": "Bramble_Bank_Quads",
+      "texture": "TreeLine_Atlas",
+      "material": "TreeLine_HDRP",
+      "construction": "quads only",
+      "triangles": [
+        84,
+        56,
+        18
+      ],
+      "dimensions_blender_xyz": [
+        6.4,
+        3.8,
+        2.0
+      ]
+    }
+  ]
+}
