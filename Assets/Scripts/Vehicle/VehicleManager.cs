@@ -6,21 +6,27 @@ public class VehicleManager : MonoBehaviour
 {
     public enum Drivetrain { FrontWheelDrive, RearWheelDrive, AllWheelDrive }
 
+    // How quickly a wheel in the air stops spinning, per second.
+    private const float AirborneSpinDecay = 0.5f;
+    // With zero motor torque, PhysX pins slow wheels in place ("sticky" tyres) whatever their friction, which stops
+    // the body forces from pulling away. Any non-zero torque switches that off; this much has no visible effect.
+    private const float UnstickMotorTorque = 0.001f;
+
     [Header("Wheels")]
     [Tooltip("Visual wheel meshes, in the same order as the wheel colliders.")]
     [SerializeField] private GameObject[] wheelMeshes;
-    [Tooltip("Front/rear and left/right are worked out from each collider's position on the car.")]
+    [Tooltip("Front/rear and left/right are worked out from each collider's position on the car. The colliders only provide suspension: their friction settings are ignored and grip comes from the settings below.")]
     [SerializeField] private WheelCollider[] wheelColliders;
 
     [Header("Wheel Smoke")]
-    [Tooltip("Particle system objects that emit smoke while a wheel slides, in the same order as the wheel colliders.")]
+    [Tooltip("Particle system objects that emit smoke while the car slides sideways, in the same order as the wheel colliders.")]
     [SerializeField] private GameObject[] wheelSmoke;
-    [Tooltip("Sideways (drift / skid) slip above which a wheel smokes. The wheel colliders' sideways extremum slip is where grip peaks.")]
-    [SerializeField, Min(0f)] private float smokeSidewaysSlip = 0.3f;
-    [Tooltip("Particle system objects that emit smoke during forward wheelspin on the rear wheels. Element 0 = rear left, 1 = rear right.")]
+    [Tooltip("Sideways sliding speed, in km/h, above which the wheels smoke.")]
+    [SerializeField, Min(0f)] private float smokeSlideSpeed = 12f;
+    [Tooltip("Particle system objects that emit smoke during a wheelspin launch on the rear wheels. Element 0 = rear left, 1 = rear right.")]
     [SerializeField] private GameObject[] rearWheelSpinSmoke;
-    [Tooltip("Forward wheelspin slip above which a rear wheel emits its wheelspin smoke. The wheel colliders' forward extremum slip is where grip peaks.")]
-    [SerializeField, Min(0f)] private float smokeForwardSlip = 0.25f;
+    [Tooltip("How hard the driven wheels must be spinning on launch, from 0 to 1, before they emit their wheelspin smoke.")]
+    [SerializeField, Range(0f, 1f)] private float smokeWheelspin = 0.3f;
     [Tooltip("Seconds the smoke stays on after a wheel stops sliding, so brief grip changes don't flicker it on and off.")]
     [SerializeField, Min(0f)] private float smokeLingerTime = 0.2f;
     [Tooltip("Drift smoke particle start size at a standstill.")]
@@ -29,9 +35,10 @@ public class VehicleManager : MonoBehaviour
     [SerializeField, Min(0f)] private float smokeMaxSize = 0.75f;
 
     [Header("Engine")]
+    [Tooltip("Which wheels must be on the ground to drive the car, and which spin up on launch.")]
     [SerializeField] private Drivetrain drivetrain = Drivetrain.RearWheelDrive;
-    [Tooltip("Forward acceleration from a standstill, in m/s² (9.8 = 1g). Actual acceleration is limited by tyre grip.")]
-    [SerializeField, Min(0f)] private float acceleration = 7f;
+    [Tooltip("Forward acceleration from a standstill at full throttle, in m/s² (9.8 = 1g). The tyres never spin it away.")]
+    [SerializeField, Min(0f)] private float launchAcceleration = 14f;
     [Tooltip("Acceleration multiplier across the speed range. X = current speed / top speed, Y = multiplier.")]
     [SerializeField] private AnimationCurve accelerationCurve = new AnimationCurve(
         new Keyframe(0f, 1f),
@@ -44,42 +51,48 @@ public class VehicleManager : MonoBehaviour
     [SerializeField, Min(0f)] private float reverseAcceleration = 4f;
     [Tooltip("km/h")]
     [SerializeField, Min(1f)] private float reverseTopSpeed = 30f;
+    [Tooltip("Below this speed (km/h), flooring the throttle spins the driven wheels up for a smoky launch. Visual only: it doesn't slow the launch.")]
+    [SerializeField, Min(0f)] private float launchWheelspinSpeed = 30f;
 
     [Header("Brakes")]
-    [Tooltip("Deceleration at full brake, in m/s².")]
-    [SerializeField, Min(0f)] private float brakeDeceleration = 14f;
-    [Tooltip("Share of braking done by the front wheels.")]
-    [SerializeField, Range(0f, 1f)] private float frontBrakeBias = 0.6f;
-    [Tooltip("Deceleration from the handbrake (rear wheels only), in m/s².")]
-    [SerializeField, Min(0f)] private float handbrakeDeceleration = 10f;
+    [Tooltip("Deceleration at full brake, in m/s² (9.8 = 1g). The wheels never lock.")]
+    [SerializeField, Min(0f)] private float brakeStrength = 28f;
+    [Tooltip("Deceleration from the handbrake, in m/s². Kept low so the handbrake swings the car into a drift rather than stopping it.")]
+    [SerializeField, Min(0f)] private float handbrakeDrag = 3f;
     [Tooltip("Engine braking / rolling resistance when there is no input, in m/s².")]
     [SerializeField, Min(0f)] private float coastDeceleration = 1.5f;
     [Tooltip("Below this speed (km/h) the brake input switches to reverse, and the car holds still with no input.")]
     [SerializeField, Min(0.1f)] private float reverseSwitchSpeed = 3f;
 
     [Header("Steering")]
-    [Tooltip("Tightest turning radius at low speed, in metres.")]
-    [SerializeField, Min(1f)] private float minTurnRadius = 5.5f;
-    [Tooltip("Turning radius at full lock when at top speed, in metres. Larger = more stable at speed.")]
-    [SerializeField, Min(1f)] private float topSpeedTurnRadius = 45f;
-    [Tooltip("Steering is limited so a turn never asks for more sideways acceleration than this, in g (1 = 9.8 m/s²).")]
-    [SerializeField, Min(0.1f)] private float maxCorneringG = 1.5f;
-    [Tooltip("How quickly the wheels turn toward the steering input, in degrees per second.")]
-    [SerializeField, Min(0f)] private float steerSpeed = 150f;
-    [Tooltip("How quickly the wheels straighten / change direction, in degrees per second.")]
-    [SerializeField, Min(0f)] private float steerReturnSpeed = 250f;
+    [Tooltip("Turning radius at full lock at low speed, in metres.")]
+    [SerializeField, Min(1f)] private float lowSpeedTurnRadius = 4.5f;
+    [Tooltip("Turning radius at full lock at top speed, in metres. The cornering limit below usually widens it further at speed.")]
+    [SerializeField, Min(1f)] private float highSpeedTurnRadius = 30f;
+    [Tooltip("Steering never asks for more sideways acceleration than this, in g (1 = 9.8 m/s²). Sets how fast the car can take a corner. Keep it below Sideways Grip or the car slides wide instead of turning.")]
+    [SerializeField, Min(0.1f)] private float corneringG = 2.5f;
+    [Tooltip("Seconds to turn the wheel from straight ahead to full lock.")]
+    [SerializeField, Min(0f)] private float steerTime = 0.15f;
+    [Tooltip("Seconds to turn the wheel from full lock back to straight ahead.")]
+    [SerializeField, Min(0f)] private float steerReturnTime = 0.1f;
+    [Tooltip("How quickly the car's rotation catches up with the steering, per second. Higher = sharper turn-in.")]
+    [SerializeField, Min(0f)] private float yawResponse = 10f;
 
     [Header("Grip")]
-    [Tooltip("Multiplies the wheel colliders' forward friction stiffness (traction and braking grip).")]
-    [SerializeField, Min(0f)] private float forwardGrip = 1f;
-    [Tooltip("Multiplies the front wheels' sideways friction stiffness. Lower than rear = understeer.")]
-    [SerializeField, Min(0f)] private float frontSidewaysGrip = 1f;
-    [Tooltip("Multiplies the rear wheels' sideways friction stiffness. Lower than front = oversteer.")]
-    [SerializeField, Min(0f)] private float rearSidewaysGrip = 1f;
-    [Tooltip("Rear sideways grip multiplier while the handbrake is held.")]
-    [SerializeField, Range(0f, 1f)] private float handbrakeRearGrip = 0.5f;
-    [Tooltip("Downward force per (m/s)², pushing the tyres into the road at speed.")]
+    [Tooltip("Sideways grip, in g. Up to this much sideways acceleration the tyres stop the car sliding, so it goes exactly where it points.")]
+    [SerializeField, Min(0f)] private float sidewaysGrip = 3f;
+    [Tooltip("Sideways grip while the handbrake is held, in g. Lower = the back steps out more easily.")]
+    [SerializeField, Min(0f)] private float handbrakeGrip = 1f;
+    [Tooltip("Extra pull into the road while any wheel touches it, in g. Keeps the car planted over bumps and crests, and hugging banked roads.")]
+    [SerializeField, Min(0f)] private float groundStick = 1f;
+    [Tooltip("Downward force per (m/s)², pushing the car into the road at speed.")]
     [SerializeField, Min(0f)] private float downforce = 1.5f;
+
+    [Header("Air")]
+    [Tooltip("Extra gravity while no wheels touch the ground, in g. Brings the car back down from jumps sooner.")]
+    [SerializeField, Min(0f)] private float airGravity = 1f;
+    [Tooltip("How strongly the car levels itself while no wheels touch the ground, so it lands on its wheels. Also rolls it back over if it ends up on its side or roof. 0 = off.")]
+    [SerializeField, Min(0f)] private float airLeveling = 4f;
 
     [Header("Drift")]
     [Tooltip("Angle between where the car points and where it travels, in degrees, at which a drift starts.")]
@@ -88,18 +101,22 @@ public class VehicleManager : MonoBehaviour
     [SerializeField, Range(0f, 90f)] private float driftEndAngle = 6f;
     [Tooltip("Below this speed (km/h) the car is never considered drifting.")]
     [SerializeField, Min(0f)] private float driftMinSpeed = 25f;
-    [Tooltip("Front sideways grip multiplier while drifting.")]
-    [SerializeField, Range(0f, 1f)] private float driftFrontGrip = 0.9f;
-    [Tooltip("Rear sideways grip multiplier while drifting. Lower = easier to hold the slide.")]
-    [SerializeField, Range(0f, 1f)] private float driftRearGrip = 0.6f;
+    [Tooltip("Sideways grip while drifting, in g. Lower = slides wider.")]
+    [SerializeField, Min(0f)] private float driftGrip = 2f;
+    [Tooltip("Multiplies how fast steering turns the car while drifting or on the handbrake. Higher = swings the back out further.")]
+    [SerializeField, Min(1f)] private float driftSteerBoost = 1.5f;
+    [Tooltip("Largest drift angle, in degrees. The car won't rotate further than this, so it doesn't spin out. Keep above the start angle.")]
+    [SerializeField, Range(1f, 90f)] private float driftMaxAngle = 40f;
+    [Tooltip("Share of the speed a sideways slide would scrub off that is kept while drifting. 1 = drifting costs no speed.")]
+    [SerializeField, Range(0f, 1f)] private float driftSpeedRetention = 0.7f;
     [Tooltip("Seconds for grip to blend between normal and drift grip when a drift starts or ends.")]
     [SerializeField, Min(0f)] private float driftGripBlendTime = 0.15f;
 
     [Header("Suspension")]
-    [Tooltip("How fast the body bounces on its springs, in Hz. Lower = softer, leans further. Too low and the suspension bottoms out.")]
-    [SerializeField, Range(0.5f, 4f)] private float suspensionFrequency = 1.7f;
+    [Tooltip("How fast the body bounces on its springs, in Hz. Lower = softer, leans further. Too low and the ground stick bottoms the suspension out.")]
+    [SerializeField, Range(0.5f, 4f)] private float springFrequency = 2.2f;
     [Tooltip("How quickly the body stops bouncing. 1 = settles with no overshoot, ~0.7 = typical road car, lower = wobbles back and forth before settling.")]
-    [SerializeField, Range(0.05f, 1.5f)] private float suspensionDamping = 0.3f;
+    [SerializeField, Range(0.05f, 1.5f)] private float springDamping = 0.55f;
 
     [Header("Body")]
     [Tooltip("Offset from the automatic centre of mass. Lower = less body roll and harder to flip.")]
@@ -108,7 +125,7 @@ public class VehicleManager : MonoBehaviour
     [SerializeField, Min(0f)] private float frontAntiRoll = 6000f;
     [Tooltip("Anti-roll bar strength (N) on the rear axle.")]
     [SerializeField, Min(0f)] private float rearAntiRoll = 4000f;
-    [Tooltip("Height the tyre forces push on the body, from 0 = road surface (rolls easily in corners) to 1 = centre of mass height (no roll from cornering).")]
+    [Tooltip("Height the grip, drive and brake forces push on the body, from 0 = road surface (leans and pitches the most) to 1 = centre of mass height (stays flat).")]
     [SerializeField, Range(0f, 1f)] private float tyreForceHeight = 0.7f;
 
     public float ForwardSpeed { get; private set; }
@@ -138,8 +155,11 @@ public class VehicleManager : MonoBehaviour
         public bool isLeft;
         public bool isDriven;
         public bool detached;
-        public WheelFrictionCurve baseForwardFriction;
-        public WheelFrictionCurve baseSidewaysFriction;
+        public bool grounded;
+        public WheelHit hit;
+        // Rotation about the axle: speed in radians per second, angle in degrees.
+        public float spinSpeed;
+        public float spinAngle;
     }
 
     private struct Axle
@@ -154,7 +174,6 @@ public class VehicleManager : MonoBehaviour
     private readonly List<Axle> axles = new List<Axle>();
     private int drivenCount;
     private int frontCount;
-    private int rearCount;
     private float wheelbase;
     private float halfTrack;
 
@@ -162,9 +181,30 @@ public class VehicleManager : MonoBehaviour
     private float brakeInput;
     private float steerInput;
     private bool handbrakeInput;
+    // -1 = full left lock, 1 = full right lock.
+    private float steering;
     private float currentSteerAngle;
+    // Radians per second about the ground normal, positive = turning right.
+    private float targetYawRate;
     // 0 = normal grip, 1 = full drift grip.
     private float driftBlend;
+    // 0 = no launch wheelspin, 1 = driven wheels spinning at the full launch wheelspin speed.
+    private float launchSpin;
+
+    // Share of all wheels, and of the driven wheels, touching the ground.
+    private float gripFraction;
+    private float driveFraction;
+    private Vector3 groundNormal;
+    private Vector3 groundForward;
+    private Vector3 groundRight;
+    private Vector3 tyreForcePoint;
+
+    private float planarSpeed;
+    // Degrees from the direction of travel to where the car points, positive = pointing right of travel.
+    private float signedSlipAngle;
+    private Vector3 lastTravel;
+    // How fast the direction of travel is turning, in radians per second, positive = turning right.
+    private float travelTurnRate;
 
     public void SetInput(float throttle, float brake, float steer, bool handbrake)
     {
@@ -178,6 +218,16 @@ public class VehicleManager : MonoBehaviour
     public WheelCollider GetWheelCollider(int index) => wheels[index].collider;
     public Transform GetWheelMesh(int index) => wheels[index].mesh;
     public bool IsWheelDetached(int index) => wheels[index].detached;
+    /// <summary>How fast the wheel is turning about its axle, in radians per second. Positive = rolling forward.</summary>
+    public float GetWheelSpinSpeed(int index) => wheels[index].spinSpeed;
+
+    /// <summary>Where the wheel mesh should be drawn, including steering and spin.</summary>
+    public void GetWheelPose(int index, out Vector3 position, out Quaternion rotation)
+    {
+        WheelCollider wc = wheels[index].collider;
+        wc.GetWorldPose(out position, out _);
+        rotation = wc.transform.rotation * Quaternion.Euler(wheels[index].spinAngle, wc.steerAngle, 0f);
+    }
 
     /// <summary>Stops simulating the wheel and moving its mesh, leaving the mesh free to be handed to physics.</summary>
     public void DetachWheel(int index)
@@ -185,6 +235,7 @@ public class VehicleManager : MonoBehaviour
         if (wheels[index].detached) return;
 
         wheels[index].detached = true;
+        wheels[index].grounded = false;
         wheels[index].collider.enabled = false;
     }
 
@@ -194,7 +245,6 @@ public class VehicleManager : MonoBehaviour
         ApplyCenterOfMass();
         SetupWheels();
         ApplySuspension();
-        ApplyTyreForceHeight();
 
         if (wheelColliders.Length > 0)
             wheelColliders[0].ConfigureVehicleSubsteps(5f, 12, 15);
@@ -206,7 +256,6 @@ public class VehicleManager : MonoBehaviour
         {
             ApplyCenterOfMass();
             ApplySuspension();
-            ApplyTyreForceHeight();
         }
     }
 
@@ -215,14 +264,14 @@ public class VehicleManager : MonoBehaviour
         if (wheels == null || wheels.Length == 0) return;
 
         float sprungMass = rb.mass / wheels.Length;
-        float angularFrequency = 2f * Mathf.PI * suspensionFrequency;
+        float angularFrequency = 2f * Mathf.PI * springFrequency;
         float stiffness = sprungMass * angularFrequency * angularFrequency;
 
         foreach (Wheel w in wheels)
         {
             JointSpring spring = w.collider.suspensionSpring;
             spring.spring = stiffness;
-            spring.damper = 2f * suspensionDamping * Mathf.Sqrt(stiffness * sprungMass);
+            spring.damper = 2f * springDamping * Mathf.Sqrt(stiffness * sprungMass);
             w.collider.suspensionSpring = spring;
         }
     }
@@ -231,21 +280,6 @@ public class VehicleManager : MonoBehaviour
     {
         rb.ResetCenterOfMass();
         rb.centerOfMass += centerOfMassOffset;
-    }
-
-    private void ApplyTyreForceHeight()
-    {
-        if (wheels == null) return;
-
-        foreach (Wheel w in wheels)
-        {
-            WheelCollider wc = w.collider;
-            // forceAppPointDistance is measured up from the bottom of the wheel at its resting suspension position.
-            float restWheelBottom = transform.InverseTransformPoint(wc.transform.TransformPoint(wc.center)).y
-                - wc.suspensionDistance * (1f - wc.suspensionSpring.targetPosition)
-                - wc.radius;
-            wc.forceAppPointDistance = Mathf.Max(0f, (rb.centerOfMass.y - restWheelBottom) * tyreForceHeight);
-        }
     }
 
     private void SetupWheels()
@@ -263,6 +297,7 @@ public class VehicleManager : MonoBehaviour
         midZ /= Mathf.Max(1, wheelColliders.Length);
 
         wheels = new Wheel[wheelColliders.Length];
+        int rearCount = 0;
         float frontZ = 0f, rearZ = 0f, frontTrack = 0f;
 
         for (int i = 0; i < wheelColliders.Length; i++)
@@ -284,9 +319,16 @@ public class VehicleManager : MonoBehaviour
                 isLeft = isLeft,
                 isDriven = drivetrain == Drivetrain.AllWheelDrive
                     || (drivetrain == Drivetrain.FrontWheelDrive) == isFront,
-                baseForwardFriction = wc.forwardFriction,
-                baseSidewaysFriction = wc.sidewaysFriction,
             };
+
+            WheelFrictionCurve friction = wc.forwardFriction;
+            friction.stiffness = 0f;
+            wc.forwardFriction = friction;
+            friction = wc.sidewaysFriction;
+            friction.stiffness = 0f;
+            wc.sidewaysFriction = friction;
+            wc.motorTorque = UnstickMotorTorque;
+            wc.brakeTorque = 0f;
 
             if (wheels[i].isDriven) drivenCount++;
             if (isFront)
@@ -343,21 +385,29 @@ public class VehicleManager : MonoBehaviour
 
     void FixedUpdate()
     {
+        float dt = Time.fixedDeltaTime;
         ForwardSpeed = Vector3.Dot(rb.linearVelocity, transform.forward);
 
-        IsGrounded = false;
-        foreach (Wheel w in wheels)
-            IsGrounded |= w.collider.isGrounded;
-
-        UpdateDrift();
-        ApplyGrip();
-        ApplySteering();
-        ApplyDriveAndBrakes();
-        ApplyAntiRoll();
-        UpdateWheelSmoke();
+        ReadGround();
+        UpdateDrift(dt);
+        UpdateSteering(dt);
+        ApplyDriveAndBrakes(dt);
 
         if (IsGrounded)
-            rb.AddForce(-transform.up * (downforce * rb.linearVelocity.sqrMagnitude));
+        {
+            ApplySidewaysGrip(dt);
+            ApplyYaw(dt);
+            rb.AddForce(-groundNormal * (groundStick * Physics.gravity.magnitude * rb.mass
+                + downforce * rb.linearVelocity.sqrMagnitude));
+        }
+        else
+        {
+            ApplyAirControl();
+        }
+
+        ApplyAntiRoll();
+        UpdateWheelSpin(dt);
+        UpdateWheelSmoke();
     }
 
     void OnCollisionEnter(Collision collision) => RaiseImpact(collision);
@@ -369,47 +419,56 @@ public class VehicleManager : MonoBehaviour
         Impacted?.Invoke(collision.impulse.magnitude / rb.mass * 3.6f);
     }
 
-    private void UpdateWheelSmoke()
+    private void ReadGround()
     {
-        float smokeSize = Mathf.Lerp(smokeMinSize, smokeMaxSize, rb.linearVelocity.magnitude / (topSpeed / 3.6f));
-        IsWheelSpinSmoking = false;
+        int grounded = 0, drivenGrounded = 0;
+        Vector3 normal = Vector3.zero, point = Vector3.zero;
 
         for (int i = 0; i < wheels.Length; i++)
         {
-            bool grounded = wheels[i].collider.GetGroundHit(out WheelHit hit);
-            UpdateSmoke(wheels[i].smoke, ref wheels[i].smokeTimer,
-                grounded && Mathf.Abs(hit.sidewaysSlip) > smokeSidewaysSlip);
-            IsWheelSpinSmoking |= UpdateSmoke(wheels[i].spinSmoke, ref wheels[i].spinSmokeTimer,
-                grounded && wheels[i].isDriven && DriveInput > 0f
-                && wheels[i].collider.rpm > 0f && -hit.forwardSlip > smokeForwardSlip);
+            wheels[i].grounded = !wheels[i].detached && wheels[i].collider.GetGroundHit(out wheels[i].hit);
+            if (!wheels[i].grounded) continue;
 
-            if (wheels[i].smoke != null && wheels[i].smoke.emission.enabled)
-            {
-                ParticleSystem.MainModule main = wheels[i].smoke.main;
-                main.startSize = smokeSize;
-            }
+            grounded++;
+            if (wheels[i].isDriven) drivenGrounded++;
+            normal += wheels[i].hit.normal;
+            point += wheels[i].hit.point;
         }
+
+        IsGrounded = grounded > 0;
+        gripFraction = (float)grounded / Mathf.Max(1, wheels.Length);
+        driveFraction = (float)drivenGrounded / Mathf.Max(1, drivenCount);
+        groundNormal = IsGrounded ? normal.normalized : transform.up;
+        groundForward = Vector3.ProjectOnPlane(transform.forward, groundNormal).normalized;
+        groundRight = Vector3.Cross(groundNormal, groundForward);
+
+        Vector3 com = rb.worldCenterOfMass;
+        float groundDepth = IsGrounded ? Vector3.Dot(point / grounded - com, groundNormal) : 0f;
+        tyreForcePoint = com + groundNormal * (groundDepth * (1f - tyreForceHeight));
     }
 
-    // Returns whether the smoke is emitting.
-    private bool UpdateSmoke(ParticleSystem smoke, ref float timer, bool sliding)
+    private void UpdateDrift(float dt)
     {
-        if (smoke == null) return false;
+        Vector3 travel = Vector3.ProjectOnPlane(rb.linearVelocity, groundNormal);
+        planarSpeed = travel.magnitude;
 
-        timer = sliding ? smokeLingerTime : timer - Time.fixedDeltaTime;
-
-        ParticleSystem.EmissionModule emission = smoke.emission;
-        emission.enabled = sliding || timer > 0f;
-        return emission.enabled;
-    }
-
-    private void UpdateDrift()
-    {
-        Vector3 localVelocity = transform.InverseTransformDirection(rb.linearVelocity);
-        float planarSpeed = new Vector2(localVelocity.x, localVelocity.z).magnitude;
-        SlipAngle = planarSpeed > 0.1f
-            ? Mathf.Atan2(Mathf.Abs(localVelocity.x), Mathf.Abs(localVelocity.z)) * Mathf.Rad2Deg
-            : 0f;
+        if (planarSpeed > 0.1f)
+        {
+            // Measured against the back of the car when reversing, so reversing in a straight line isn't a slide.
+            Vector3 heading = ForwardSpeed >= 0f ? groundForward : -groundForward;
+            signedSlipAngle = Vector3.SignedAngle(travel, heading, groundNormal);
+            travelTurnRate = lastTravel != Vector3.zero
+                ? Vector3.SignedAngle(lastTravel, travel, groundNormal) * Mathf.Deg2Rad / dt
+                : 0f;
+            lastTravel = travel;
+        }
+        else
+        {
+            signedSlipAngle = 0f;
+            travelTurnRate = 0f;
+            lastTravel = Vector3.zero;
+        }
+        SlipAngle = Mathf.Abs(signedSlipAngle);
 
         if (planarSpeed < driftMinSpeed / 3.6f)
             IsDrifting = false;
@@ -420,50 +479,27 @@ public class VehicleManager : MonoBehaviour
 
         float target = IsDrifting ? 1f : 0f;
         driftBlend = driftGripBlendTime > 0f
-            ? Mathf.MoveTowards(driftBlend, target, Time.fixedDeltaTime / driftGripBlendTime)
+            ? Mathf.MoveTowards(driftBlend, target, dt / driftGripBlendTime)
             : target;
     }
 
-    private void ApplyGrip()
+    private void UpdateSteering(float dt)
     {
-        float frontDrift = Mathf.Lerp(1f, driftFrontGrip, driftBlend);
-        float rearDrift = Mathf.Lerp(1f, driftRearGrip, driftBlend);
-        // Handbrake and drift both loosen the rear; use the looser of the two rather than stacking them.
-        float rearLoss = Mathf.Min(rearDrift, handbrakeInput ? handbrakeRearGrip : 1f);
+        bool returning = steerInput * steering < 0f || Mathf.Abs(steerInput) < Mathf.Abs(steering);
+        float time = returning ? steerReturnTime : steerTime;
+        steering = time > 0f ? Mathf.MoveTowards(steering, steerInput, dt / time) : steerInput;
 
-        foreach (Wheel w in wheels)
-        {
-            WheelFrictionCurve forward = w.baseForwardFriction;
-            forward.stiffness *= forwardGrip;
-            w.collider.forwardFriction = forward;
-
-            WheelFrictionCurve sideways = w.baseSidewaysFriction;
-            if (w.isFront)
-                sideways.stiffness *= frontSidewaysGrip * frontDrift;
-            else
-                sideways.stiffness *= rearSidewaysGrip * rearLoss;
-            w.collider.sidewaysFriction = sideways;
-        }
-    }
-
-    private void ApplySteering()
-    {
         float speed = Mathf.Abs(ForwardSpeed);
         float speedFactor = Mathf.Clamp01(speed / (topSpeed / 3.6f));
-        float gripLimitedRadius = speed * speed / (maxCorneringG * Physics.gravity.magnitude);
-        float turnRadius = Mathf.Max(Mathf.Lerp(minTurnRadius, topSpeedTurnRadius, speedFactor), gripLimitedRadius);
-        float maxAngle = Mathf.Atan(wheelbase / turnRadius) * Mathf.Rad2Deg;
+        float corneringLimitRadius = speed * speed / (corneringG * Physics.gravity.magnitude);
+        float fullLockRadius = Mathf.Max(Mathf.Lerp(lowSpeedTurnRadius, highSpeedTurnRadius, speedFactor), corneringLimitRadius);
+        targetYawRate = steering * ForwardSpeed / fullLockRadius;
 
-        float target = steerInput * maxAngle;
-        bool returning = target * currentSteerAngle < 0f || Mathf.Abs(target) < Mathf.Abs(currentSteerAngle);
-        float rate = returning ? steerReturnSpeed : steerSpeed;
-        currentSteerAngle = Mathf.MoveTowards(currentSteerAngle, target, rate * Time.fixedDeltaTime);
-
+        // The front wheels only show the turn; the car is rotated directly in ApplyYaw.
         // Ackermann: the inner wheel turns tighter than the outer so both follow the same turn centre.
-        float centreRadius = Mathf.Abs(currentSteerAngle) > 0.01f
-            ? wheelbase / Mathf.Tan(Mathf.Abs(currentSteerAngle) * Mathf.Deg2Rad)
-            : float.PositiveInfinity;
-        bool turningRight = currentSteerAngle > 0f;
+        float centreRadius = Mathf.Abs(steering) > 0.001f ? fullLockRadius / Mathf.Abs(steering) : float.PositiveInfinity;
+        currentSteerAngle = Mathf.Atan(wheelbase / centreRadius) * Mathf.Rad2Deg * Mathf.Sign(steering);
+        bool turningRight = steering > 0f;
 
         foreach (Wheel w in wheels)
         {
@@ -477,11 +513,11 @@ public class VehicleManager : MonoBehaviour
 
             bool isInner = turningRight != w.isLeft;
             float wheelRadius = Mathf.Max(0.1f, isInner ? centreRadius - halfTrack : centreRadius + halfTrack);
-            w.collider.steerAngle = Mathf.Atan(wheelbase / wheelRadius) * Mathf.Rad2Deg * Mathf.Sign(currentSteerAngle);
+            w.collider.steerAngle = Mathf.Atan(wheelbase / wheelRadius) * Mathf.Rad2Deg * Mathf.Sign(steering);
         }
     }
 
-    private void ApplyDriveAndBrakes()
+    private void ApplyDriveAndBrakes(float dt)
     {
         float switchSpeed = reverseSwitchSpeed / 3.6f;
         float drive, brake;
@@ -507,7 +543,7 @@ public class VehicleManager : MonoBehaviour
         if (drive > 0f)
         {
             float t = ForwardSpeed / (topSpeed / 3.6f);
-            if (t < 1f) driveAccel = acceleration * accelerationCurve.Evaluate(Mathf.Clamp01(t)) * drive;
+            if (t < 1f) driveAccel = launchAcceleration * accelerationCurve.Evaluate(Mathf.Clamp01(t)) * drive;
         }
         else if (drive < 0f)
         {
@@ -515,40 +551,156 @@ public class VehicleManager : MonoBehaviour
             if (t < 1f) driveAccel = -reverseAcceleration * accelerationCurve.Evaluate(Mathf.Clamp01(t)) * -drive;
         }
 
-        float brakeAccel = brakeDeceleration * brake;
+        launchSpin = drive > 0f && launchWheelspinSpeed > 0f
+            ? drive * Mathf.Clamp01(1f - ForwardSpeed / (launchWheelspinSpeed / 3.6f))
+            : 0f;
+
+        if (!IsGrounded) return;
+
+        float forwardSpeed = Vector3.Dot(rb.linearVelocity, groundForward);
+        float accel = driveAccel * driveFraction;
+        float stopping = brakeStrength * brake + (handbrakeInput ? handbrakeDrag : 0f);
         bool noInput = Mathf.Approximately(drive, 0f) && Mathf.Approximately(brake, 0f);
+
         if (noInput && Mathf.Abs(ForwardSpeed) < switchSpeed)
         {
-            brakeAccel = brakeDeceleration;
+            // Holds the car still, including against the pull of a slope.
+            float maxHold = brakeStrength * gripFraction;
+            accel += Mathf.Clamp(-forwardSpeed / dt - Vector3.Dot(Physics.gravity, groundForward), -maxHold, maxHold);
         }
-        else if (noInput && IsGrounded)
+        else
         {
-            // Small brake torques lock the low-inertia WheelColliders and skid at the tyre friction limit
-            // regardless of value, so coasting is applied to the body directly.
-            float coast = Mathf.Min(coastDeceleration, Mathf.Abs(ForwardSpeed) / Time.fixedDeltaTime);
-            rb.AddForce(-Mathf.Sign(ForwardSpeed) * coast * transform.forward, ForceMode.Acceleration);
+            if (noInput) stopping += coastDeceleration;
+            // Never more than it takes to stop, so the brakes don't push the car backwards.
+            accel -= Mathf.Sign(forwardSpeed) * Mathf.Min(stopping * gripFraction, Mathf.Abs(forwardSpeed) / dt);
         }
 
-        float driveForce = rb.mass * driveAccel;
-        float brakeForce = rb.mass * brakeAccel;
-        float handbrakeForce = handbrakeInput ? rb.mass * handbrakeDeceleration : 0f;
+        rb.AddForceAtPosition(groundForward * (accel * rb.mass), tyreForcePoint);
+    }
 
-        foreach (Wheel w in wheels)
+    private void ApplySidewaysGrip(float dt)
+    {
+        float grip = Mathf.Lerp(sidewaysGrip, driftGrip, driftBlend);
+        if (handbrakeInput) grip = Mathf.Min(grip, handbrakeGrip);
+        float maxAccel = grip * Physics.gravity.magnitude * gripFraction;
+
+        // Cancels the sideways slide, and a slope's sideways pull, within one step if the grip allows.
+        Vector3 velocity = rb.linearVelocity;
+        float wanted = -Vector3.Dot(velocity, groundRight) / dt - Vector3.Dot(Physics.gravity, groundRight);
+        Vector3 accel = groundRight * Mathf.Clamp(wanted, -maxAccel, maxAccel);
+
+        // In a slide, part of the grip pushes back against the direction of travel. While drifting some of that is
+        // dropped so the slide keeps its speed, fading out toward a fully sideways slide so a car knocked sideways
+        // still scrubs to a stop.
+        if (driftBlend > 0f && planarSpeed > 0.1f)
         {
-            float radius = w.collider.radius;
-            bool handbraked = handbrakeInput && !w.isFront;
-
-            float motor = w.isDriven && !handbraked && drivenCount > 0 ? driveForce / drivenCount * radius : 0f;
-
-            float bias = w.isFront ? frontBrakeBias : 1f - frontBrakeBias;
-            int axleCount = w.isFront ? frontCount : rearCount;
-            float brakeTorque = brakeForce * bias / Mathf.Max(1, axleCount) * radius;
-            if (handbraked)
-                brakeTorque = Mathf.Max(brakeTorque, handbrakeForce / Mathf.Max(1, rearCount) * radius);
-
-            w.collider.motorTorque = motor;
-            w.collider.brakeTorque = brakeTorque;
+            Vector3 travelDir = Vector3.ProjectOnPlane(velocity, groundNormal) / planarSpeed;
+            float drag = Vector3.Dot(accel, travelDir);
+            if (drag < 0f)
+            {
+                float sidewaysFade = Mathf.Clamp01(1f - (SlipAngle - driftMaxAngle) / Mathf.Max(1f, 90f - driftMaxAngle));
+                accel -= travelDir * (drag * driftSpeedRetention * driftBlend * sidewaysFade);
+            }
         }
+
+        rb.AddForceAtPosition(accel * rb.mass, tyreForcePoint);
+    }
+
+    private void ApplyYaw(float dt)
+    {
+        float response = Mathf.Min(yawResponse, 1f / dt);
+        float target = targetYawRate * Mathf.Lerp(1f, driftSteerBoost, handbrakeInput ? 1f : driftBlend);
+
+        // Past the drift angle limit the car may rotate no faster than its direction of travel is turning,
+        // and is pulled back to the limit.
+        float excess = (SlipAngle - driftMaxAngle) * Mathf.Deg2Rad;
+        if (excess > 0f && planarSpeed > driftMinSpeed / 3.6f)
+        {
+            float slipSign = Mathf.Sign(signedSlipAngle);
+            float limit = travelTurnRate - slipSign * excess * response;
+            target = slipSign > 0f ? Mathf.Min(target, limit) : Mathf.Max(target, limit);
+        }
+
+        float yawRate = Vector3.Dot(rb.angularVelocity, groundNormal);
+        rb.AddTorque(groundNormal * ((target - yawRate) * response * gripFraction), ForceMode.Acceleration);
+    }
+
+    private void ApplyAirControl()
+    {
+        rb.AddForce(Physics.gravity * airGravity, ForceMode.Acceleration);
+        if (airLeveling <= 0f) return;
+
+        // A critically damped spring that tips the car upright without touching its spin about the vertical.
+        Vector3 worldUp = -Physics.gravity.normalized;
+        Vector3 up = transform.up;
+        float tilt = Vector3.Angle(up, worldUp) * Mathf.Deg2Rad;
+        Vector3 axis = Vector3.Cross(up, worldUp);
+        // Exactly upside down there is no single axis to tip about, so roll it over.
+        axis = axis.sqrMagnitude > 1e-6f ? axis.normalized : transform.forward;
+        Vector3 tumble = Vector3.ProjectOnPlane(rb.angularVelocity, worldUp);
+
+        rb.AddTorque(axis * (tilt * airLeveling * airLeveling) - tumble * (2f * airLeveling), ForceMode.Acceleration);
+    }
+
+    private void UpdateWheelSpin(float dt)
+    {
+        float launchSurfaceSpeed = launchSpin * launchWheelspinSpeed / 3.6f;
+
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            ref Wheel w = ref wheels[i];
+            if (w.detached) continue;
+
+            WheelCollider wc = w.collider;
+            if (handbrakeInput && !w.isFront)
+            {
+                w.spinSpeed = 0f;
+            }
+            else if (w.grounded)
+            {
+                Vector3 rolling = Quaternion.AngleAxis(wc.steerAngle, wc.transform.up) * wc.transform.forward;
+                float surfaceSpeed = Vector3.Dot(rb.GetPointVelocity(w.hit.point), rolling);
+                if (w.isDriven) surfaceSpeed += launchSurfaceSpeed;
+                w.spinSpeed = surfaceSpeed / wc.radius;
+            }
+            else
+            {
+                w.spinSpeed *= Mathf.Exp(-AirborneSpinDecay * dt);
+            }
+        }
+    }
+
+    private void UpdateWheelSmoke()
+    {
+        float smokeSize = Mathf.Lerp(smokeMinSize, smokeMaxSize, rb.linearVelocity.magnitude / (topSpeed / 3.6f));
+        bool sliding = Mathf.Abs(Vector3.Dot(rb.linearVelocity, groundRight)) * 3.6f > smokeSlideSpeed;
+        IsWheelSpinSmoking = false;
+
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            bool grounded = wheels[i].grounded;
+            UpdateSmoke(wheels[i].smoke, ref wheels[i].smokeTimer, grounded && sliding);
+            IsWheelSpinSmoking |= UpdateSmoke(wheels[i].spinSmoke, ref wheels[i].spinSmokeTimer,
+                grounded && wheels[i].isDriven && launchSpin > smokeWheelspin);
+
+            if (wheels[i].smoke != null && wheels[i].smoke.emission.enabled)
+            {
+                ParticleSystem.MainModule main = wheels[i].smoke.main;
+                main.startSize = smokeSize;
+            }
+        }
+    }
+
+    // Returns whether the smoke is emitting.
+    private bool UpdateSmoke(ParticleSystem smoke, ref float timer, bool sliding)
+    {
+        if (smoke == null) return false;
+
+        timer = sliding ? smokeLingerTime : timer - Time.fixedDeltaTime;
+
+        ParticleSystem.EmissionModule emission = smoke.emission;
+        emission.enabled = sliding || timer > 0f;
+        return emission.enabled;
     }
 
     private void ApplyAntiRoll()
@@ -588,10 +740,13 @@ public class VehicleManager : MonoBehaviour
 
     void LateUpdate()
     {
-        foreach (Wheel w in wheels)
+        for (int i = 0; i < wheels.Length; i++)
         {
+            ref Wheel w = ref wheels[i];
             if (w.mesh == null || w.detached) continue;
-            w.collider.GetWorldPose(out Vector3 position, out Quaternion rotation);
+
+            w.spinAngle = Mathf.Repeat(w.spinAngle + w.spinSpeed * Mathf.Rad2Deg * Time.deltaTime, 360f);
+            GetWheelPose(i, out Vector3 position, out Quaternion rotation);
             w.mesh.SetPositionAndRotation(position, rotation);
         }
     }

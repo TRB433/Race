@@ -3624,10 +3624,10 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.014914646, y: 0.03617036, z: 0.006779324}
-  m_Center: {x: -0.00020043342, y: -0.00036631108, z: 0.010230491}
+  m_Size: {x: 0.014914645, y: 0.03617036, z: 0.0046036174}
+  m_Center: {x: -0.00020043325, y: -0.0003663112, z: 0.011318345}
 --- !u!64 &113669994
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -3825,16 +3825,16 @@ MonoBehaviour:
   - {fileID: 916924160}
   - {fileID: 1960939798}
   - {fileID: 1252554236}
-  smokeSidewaysSlip: 0.3
+  smokeSlideSpeed: 12
   rearWheelSpinSmoke:
   - {fileID: 1987509282}
   - {fileID: 1971428172}
-  smokeForwardSlip: 0.2
+  smokeWheelspin: 0.3
   smokeLingerTime: 0
   smokeMinSize: 0.1
   smokeMaxSize: 0.75
   drivetrain: 2
-  acceleration: 10
+  launchAcceleration: 14
   accelerationCurve:
     serializedVersion: 2
     m_Curve:
@@ -3871,29 +3871,33 @@ MonoBehaviour:
   topSpeed: 160
   reverseAcceleration: 7
   reverseTopSpeed: 40
-  brakeDeceleration: 10
-  frontBrakeBias: 0.6
-  handbrakeDeceleration: 10
+  launchWheelspinSpeed: 30
+  brakeStrength: 28
+  handbrakeDrag: 3
   coastDeceleration: 1
   reverseSwitchSpeed: 3
-  minTurnRadius: 1
-  topSpeedTurnRadius: 5
-  maxCorneringG: 5
-  steerSpeed: 500
-  steerReturnSpeed: 250
-  forwardGrip: 1.75
-  frontSidewaysGrip: 1.75
-  rearSidewaysGrip: 1.75
-  handbrakeRearGrip: 0.1
+  lowSpeedTurnRadius: 10
+  highSpeedTurnRadius: 30
+  corneringG: 2.5
+  steerTime: 0.075
+  steerReturnTime: 0.05
+  yawResponse: 20
+  sidewaysGrip: 3
+  handbrakeGrip: 1
+  groundStick: 1
   downforce: 1
+  airGravity: 1
+  airLeveling: 4
   driftStartAngle: 20
   driftEndAngle: 10
   driftMinSpeed: 25
-  driftFrontGrip: 0.9
-  driftRearGrip: 0.8
+  driftGrip: 2
+  driftSteerBoost: 1.5
+  driftMaxAngle: 40
+  driftSpeedRetention: 0.7
   driftGripBlendTime: 0.15
-  suspensionFrequency: 1
-  suspensionDamping: 0.55
+  springFrequency: 2.2
+  springDamping: 0.55
   centerOfMassOffset: {x: 0, y: -0.35, z: 0}
   frontAntiRoll: 3000
   rearAntiRoll: 2000
@@ -4564,8 +4568,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VehicleCamera
   target: {fileID: 210385311}
-  distance: 4.5
-  height: 2.2
+  distance: 3.5
+  height: 1.75
   lookHeight: 1
   lookAhead: 3
   yawFollowRate: 2.5
@@ -4574,7 +4578,7 @@ MonoBehaviour:
   baseFov: 80
   topSpeedFovBoost: 7
   topSpeedDistanceBoost: 0.2
-  topSpeedHeightDrop: 0.4
+  topSpeedHeightDrop: 0
   topSpeedSwingMultiplier: 2
   speedEffectCurve:
     serializedVersion: 2
@@ -5261,19 +5265,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 837.49
+      value: 840.89
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 5.568
+      value: 5.87
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 968.17
+      value: 963.95
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.43365908
+      value: 0.259662
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       propertyPath: m_LocalRotation.x
@@ -5281,7 +5285,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9010771
+      value: 0.9656996
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       propertyPath: m_LocalRotation.z
@@ -5293,7 +5297,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 128.6
+      value: 149.9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: cf73e09075da6e20295c991aadb0b16d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z

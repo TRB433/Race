@@ -72,11 +72,10 @@ public class VehicleWheelDetach : MonoBehaviour
 
     private void Detach(int index)
     {
-        WheelCollider wc = vehicle.GetWheelCollider(index);
         Transform mesh = vehicle.GetWheelMesh(index);
-        wc.GetWorldPose(out Vector3 position, out Quaternion rotation);
-        float spin = wc.rpm * 2f * Mathf.PI / 60f;
-        float radius = wc.radius;
+        vehicle.GetWheelPose(index, out Vector3 position, out Quaternion rotation);
+        float spin = vehicle.GetWheelSpinSpeed(index);
+        float radius = vehicle.GetWheelCollider(index).radius;
 
         vehicle.DetachWheel(index);
         if (mesh == null) return;
