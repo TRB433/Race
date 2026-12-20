@@ -3888,13 +3888,13 @@ MonoBehaviour:
   downforce: 1
   airGravity: 1
   airLeveling: 4
-  driftStartAngle: 20
+  driftStartAngle: 66.8
   driftEndAngle: 10
-  driftMinSpeed: 25
-  driftGrip: 2
-  driftSteerBoost: 1.5
+  driftMinSpeed: 6.4
+  driftGrip: 0.69
+  driftSteerBoost: 3.03
   driftMaxAngle: 40
-  driftSpeedRetention: 0.7
+  driftSpeedRetention: 0.268
   driftGripBlendTime: 0.15
   springFrequency: 2.2
   springDamping: 0.55
