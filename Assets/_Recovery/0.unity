@@ -4710,7 +4710,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &177309570
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12243,13 +12243,14 @@ GameObject:
   - component: {fileID: 1287507027}
   - component: {fileID: 1287507030}
   - component: {fileID: 1287507031}
+  - component: {fileID: 1287507032}
   m_Layer: 0
   m_Name: RearView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1287507027
 Transform:
   m_ObjectHideFlags: 0
@@ -12436,8 +12437,8 @@ MonoBehaviour:
   materialMipBias: 0
   m_RenderingPathCustomFrameSettings:
     bitDatas:
-      data1: 5770166122053581
-      data2: 12934339203499655192
+      data1: 4572873155720077
+      data2: 3710967093680734232
     lodBias: 1
     lodBiasMode: 0
     lodBiasQualityLevel: 0
@@ -12452,9 +12453,21 @@ MonoBehaviour:
     materialQuality: 0
   renderingPathCustomFrameSettingsOverrideMask:
     mask:
-      data1: 0
-      data2: 1108151762944
+      data1: 1197365981085644
+      data2: 9259402396973301768
   defaultFrameSettings: 0
+--- !u!114 &1287507032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1287507026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 702280f818e234d00a894c6ce18e4b0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HideTerrainDetails
 --- !u!1001 &1334476295
 PrefabInstance:
   m_ObjectHideFlags: 0
