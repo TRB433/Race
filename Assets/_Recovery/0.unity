@@ -3833,7 +3833,7 @@ MonoBehaviour:
   smokeLingerTime: 0
   smokeMinSize: 0.1
   smokeMaxSize: 0.75
-  drivetrain: 2
+  drivetrain: 1
   launchAcceleration: 14
   accelerationCurve:
     serializedVersion: 2
@@ -3876,7 +3876,7 @@ MonoBehaviour:
   handbrakeDrag: 3
   coastDeceleration: 1
   reverseSwitchSpeed: 3
-  lowSpeedTurnRadius: 10
+  lowSpeedTurnRadius: 1
   highSpeedTurnRadius: 30
   corneringG: 2.5
   steerTime: 0.075
