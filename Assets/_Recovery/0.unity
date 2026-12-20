@@ -2908,9 +2908,9 @@ MonoBehaviour:
           z: -0.086168066
           w: -0.55268145
     - Position:
-        x: -265.1703
-        y: -7.914288
-        z: -719.16583
+        x: -318.3
+        y: -7.3799996
+        z: -729.3
       TangentIn:
         x: 0
         y: 0
@@ -2926,9 +2926,9 @@ MonoBehaviour:
           z: 0.06873693
           w: 0.87139577
     - Position:
-        x: -350.2581
-        y: -9.604918
-        z: -651.37
+        x: -374.49997
+        y: -9.58
+        z: -687.5
       TangentIn:
         x: 0.0000014305115
         y: -0.00000047683716
@@ -2962,9 +2962,9 @@ MonoBehaviour:
           z: -0.04712968
           w: 0.916398
     - Position:
-        x: -548.4004
-        y: 3.322792
-        z: -435.0899
+        x: -515.89996
+        y: 13.220001
+        z: -396.8
       TangentIn:
         x: -0.000022888184
         y: -0.0000022053719
@@ -3094,20 +3094,20 @@ MonoBehaviour:
       TangentIn:
         x: -0
         y: -0
-        z: -12.96771
+        z: -12.967692
       TangentOut:
         x: 0
         y: 0
-        z: 21.150663
+        z: 21.200296
       Rotation:
         value:
-          x: 0.013518362
-          y: 0.3116888
-          z: 0.04741905
-          w: 0.948904
+          x: -0.010267888
+          y: 0.3121829
+          z: 0.055221405
+          w: 0.94836015
     - Position:
         x: -421.3
-        y: 3.42
+        y: 11.810001
         z: 28.100037
       TangentIn:
         x: -0.000015258789
@@ -3124,9 +3124,9 @@ MonoBehaviour:
           z: -0.0074081295
           w: 0.7769446
     - Position:
-        x: -332.8
-        y: 2.6200008
-        z: 26.300049
+        x: -295.09998
+        y: 9.620001
+        z: 48
       TangentIn:
         x: 0.0000038146973
         y: -0.00000059604645
@@ -3142,23 +3142,23 @@ MonoBehaviour:
           z: -0.041047983
           w: 0.58999765
     - Position:
-        x: -199.89996
+        x: -180.89996
         y: 3.3199997
         z: -47
       TangentIn:
         x: -0
         y: -0
-        z: -43.385582
+        z: -42.627247
       TangentOut:
         x: 0
         y: 0
-        z: 37.84277
+        z: 37.001945
       Rotation:
         value:
-          x: -0.1371561
-          y: 0.9351226
-          z: -0.055469286
-          w: 0.321958
+          x: -0.13690273
+          y: 0.9604671
+          z: -0.05513105
+          w: 0.23605314
     - Position:
         x: -169.79065
         y: -0.4910097
@@ -3899,9 +3899,9 @@ MonoBehaviour:
   springFrequency: 2.2
   springDamping: 0.55
   centerOfMassOffset: {x: 0, y: -0.35, z: 0}
-  frontAntiRoll: 3000
-  rearAntiRoll: 2000
-  tyreForceHeight: 0.7
+  frontAntiRoll: 1500
+  rearAntiRoll: 1000
+  tyreForceHeight: 0.3
 --- !u!114 &210385312
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5230,7 +5230,7 @@ WheelCollider:
     spring: 35000
     damper: 4500
     targetPosition: 0.5
-  m_SuspensionDistance: 0.3
+  m_SuspensionDistance: 0.45
   m_ForceAppPointDistance: 0
   m_Mass: 1
   m_WheelDampingRate: 0.25
@@ -5463,7 +5463,7 @@ WheelCollider:
     spring: 35000
     damper: 4500
     targetPosition: 0.5
-  m_SuspensionDistance: 0.3
+  m_SuspensionDistance: 0.45
   m_ForceAppPointDistance: 0
   m_Mass: 1
   m_WheelDampingRate: 0.25
@@ -5614,7 +5614,7 @@ WheelCollider:
     spring: 35000
     damper: 4500
     targetPosition: 0.5
-  m_SuspensionDistance: 0.3
+  m_SuspensionDistance: 0.45
   m_ForceAppPointDistance: 0
   m_Mass: 1
   m_WheelDampingRate: 0.25
@@ -10053,7 +10053,7 @@ WheelCollider:
     spring: 35000
     damper: 4500
     targetPosition: 0.5
-  m_SuspensionDistance: 0.3
+  m_SuspensionDistance: 0.45
   m_ForceAppPointDistance: 0
   m_Mass: 1
   m_WheelDampingRate: 0.25

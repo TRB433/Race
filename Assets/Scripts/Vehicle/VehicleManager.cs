@@ -15,7 +15,7 @@ public class VehicleManager : MonoBehaviour
     [Header("Wheels")]
     [Tooltip("Visual wheel meshes, in the same order as the wheel colliders.")]
     [SerializeField] private GameObject[] wheelMeshes;
-    [Tooltip("Front/rear and left/right are worked out from each collider's position on the car. The colliders only provide suspension: their friction settings are ignored and grip comes from the settings below.")]
+    [Tooltip("Front/rear and left/right are worked out from each collider's position on the car. The colliders only provide suspension travel: their spring and damper are set from the Suspension settings below, and their friction settings are ignored.")]
     [SerializeField] private WheelCollider[] wheelColliders;
 
     [Header("Wheel Smoke")]
@@ -226,7 +226,9 @@ public class VehicleManager : MonoBehaviour
     {
         WheelCollider wc = wheels[index].collider;
         wc.GetWorldPose(out position, out _);
-        rotation = wc.transform.rotation * Quaternion.Euler(wheels[index].spinAngle, wc.steerAngle, 0f);
+        // Wheel colliders ignore their own transform's rotation and work in the car's axes,
+        // so the colliders' transforms can't be used for wheel directions.
+        rotation = transform.rotation * Quaternion.Euler(wheels[index].spinAngle, wc.steerAngle, 0f);
     }
 
     /// <summary>Stops simulating the wheel and moving its mesh, leaving the mesh free to be handed to physics.</summary>
@@ -658,7 +660,7 @@ public class VehicleManager : MonoBehaviour
             }
             else if (w.grounded)
             {
-                Vector3 rolling = Quaternion.AngleAxis(wc.steerAngle, wc.transform.up) * wc.transform.forward;
+                Vector3 rolling = Quaternion.AngleAxis(wc.steerAngle, transform.up) * transform.forward;
                 float surfaceSpeed = Vector3.Dot(rb.GetPointVelocity(w.hit.point), rolling);
                 if (w.isDriven) surfaceSpeed += launchSurfaceSpeed;
                 w.spinSpeed = surfaceSpeed / wc.radius;
@@ -718,18 +720,19 @@ public class VehicleManager : MonoBehaviour
             float force = (leftTravel - rightTravel) * (axle.isFront ? frontAntiRoll : rearAntiRoll);
 
             if (leftGrounded)
-                rb.AddForceAtPosition(left.transform.up * -force, left.transform.position);
+                rb.AddForceAtPosition(transform.up * -force, left.transform.position);
             if (rightGrounded)
-                rb.AddForceAtPosition(right.transform.up * force, right.transform.position);
+                rb.AddForceAtPosition(transform.up * force, right.transform.position);
         }
     }
 
     // 0 = fully compressed, 1 = fully extended.
-    private static bool TryGetSuspensionTravel(WheelCollider wc, out float travel)
+    private bool TryGetSuspensionTravel(WheelCollider wc, out float travel)
     {
         if (wc.GetGroundHit(out WheelHit hit))
         {
-            float hitDepth = -(wc.transform.InverseTransformPoint(hit.point).y - wc.center.y);
+            Vector3 wheelCentre = wc.transform.TransformPoint(wc.center);
+            float hitDepth = Vector3.Dot(wheelCentre - hit.point, transform.up);
             travel = (hitDepth - wc.radius) / wc.suspensionDistance;
             return true;
         }
