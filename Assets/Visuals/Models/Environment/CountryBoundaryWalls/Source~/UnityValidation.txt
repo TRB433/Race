@@ -1,0 +1,7 @@
+Unity 6000.6.5f1
+Fence_Planks_A: 136 triangles, (0.22, 1.50, 2.00); +/-Z connectors match all variants.
+Fence_Planks_B: 136 triangles, (0.22, 1.50, 2.00); +/-Z connectors match all variants.
+Fence_Planks_C: 136 triangles, (0.22, 1.50, 2.00); +/-Z connectors match all variants.
+Wall_Rubble_A: 852 triangles, (0.64, 1.56, 2.00); +/-Z connectors match all variants.
+Wall_Rubble_B: 852 triangles, (0.64, 1.61, 2.00); +/-Z connectors match all variants.
+Wall_Rubble_C: 852 triangles, (0.64, 1.56, 2.00); +/-Z connectors match all variants.

@@ -1,0 +1,43 @@
+{
+  "axis": "Unity Z",
+  "pivot": "ground centre",
+  "length_m": 2,
+  "items": [
+    {
+      "name": "Hedge_Flowering_A",
+      "texture": "Hedge_Green",
+      "triangles": 552,
+      "dimensions_blender_xyz": [
+        2.52686,
+        2.0,
+        2.88675
+      ],
+      "length": 2.0,
+      "texture_size": 64
+    },
+    {
+      "name": "Hedge_Flowering_B",
+      "texture": "Hedge_Green",
+      "triangles": 552,
+      "dimensions_blender_xyz": [
+        2.28851,
+        2.0,
+        2.81191
+      ],
+      "length": 2.0,
+      "texture_size": 64
+    },
+    {
+      "name": "Hedge_Flowering_C",
+      "texture": "Hedge_Green",
+      "triangles": 552,
+      "dimensions_blender_xyz": [
+        2.59335,
+        2.0,
+        2.83541
+      ],
+      "length": 2.0,
+      "texture_size": 64
+    }
+  ]
+}

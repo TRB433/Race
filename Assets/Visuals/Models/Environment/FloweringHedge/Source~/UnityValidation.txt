@@ -1,0 +1,4 @@
+Unity 6000.6.5f1
+Hedge_Flowering_A: 478 triangles, (2.02, 2.52, 2.00); +/-Z connectors match all variants.
+Hedge_Flowering_B: 478 triangles, (2.02, 2.52, 2.00); +/-Z connectors match all variants.
+Hedge_Flowering_C: 478 triangles, (2.02, 2.52, 2.00); +/-Z connectors match all variants.

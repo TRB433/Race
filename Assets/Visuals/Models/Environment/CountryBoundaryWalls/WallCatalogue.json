@@ -1,0 +1,79 @@
+{
+  "axis": "Unity Z",
+  "pivot": "ground centre",
+  "length_m": 2.0,
+  "items": [
+    {
+      "name": "Fence_Planks_A",
+      "texture": "Wood_Dry",
+      "triangles": 136,
+      "dimensions_blender_xyz": [
+        0.217,
+        2.0,
+        1.5
+      ],
+      "length": 2.0,
+      "texture_size": 32
+    },
+    {
+      "name": "Fence_Planks_B",
+      "texture": "Wood_Dry",
+      "triangles": 136,
+      "dimensions_blender_xyz": [
+        0.217,
+        2.0,
+        1.5
+      ],
+      "length": 2.0,
+      "texture_size": 32
+    },
+    {
+      "name": "Fence_Planks_C",
+      "texture": "Wood_Dry",
+      "triangles": 136,
+      "dimensions_blender_xyz": [
+        0.217,
+        2.0,
+        1.5
+      ],
+      "length": 2.0,
+      "texture_size": 32
+    },
+    {
+      "name": "Wall_Rubble_A",
+      "texture": "Stone_Atlas",
+      "triangles": 852,
+      "dimensions_blender_xyz": [
+        0.63767,
+        2.0,
+        1.56234
+      ],
+      "length": 2.0,
+      "texture_size": 64
+    },
+    {
+      "name": "Wall_Rubble_B",
+      "texture": "Stone_Atlas",
+      "triangles": 852,
+      "dimensions_blender_xyz": [
+        0.64462,
+        2.0,
+        1.61324
+      ],
+      "length": 2.0,
+      "texture_size": 64
+    },
+    {
+      "name": "Wall_Rubble_C",
+      "texture": "Stone_Atlas",
+      "triangles": 852,
+      "dimensions_blender_xyz": [
+        0.64277,
+        2.0,
+        1.56047
+      ],
+      "length": 2.0,
+      "texture_size": 64
+    }
+  ]
+}

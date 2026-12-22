@@ -1,0 +1,6 @@
+Fence_Planks_A: position and UV seam matches both ends and all same-type variants; no degenerate triangles; positive signed volume.
+Fence_Planks_B: position and UV seam matches both ends and all same-type variants; no degenerate triangles; positive signed volume.
+Fence_Planks_C: position and UV seam matches both ends and all same-type variants; no degenerate triangles; positive signed volume.
+Wall_Rubble_A: position and UV seam matches both ends and all same-type variants; no degenerate triangles; positive signed volume.
+Wall_Rubble_B: position and UV seam matches both ends and all same-type variants; no degenerate triangles; positive signed volume.
+Wall_Rubble_C: position and UV seam matches both ends and all same-type variants; no degenerate triangles; positive signed volume.
