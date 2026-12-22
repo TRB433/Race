@@ -11,6 +11,13 @@ public class VehicleManager : MonoBehaviour
     // With zero motor torque, PhysX pins slow wheels in place ("sticky" tyres) whatever their friction, which stops
     // the body forces from pulling away. Any non-zero torque switches that off; this much has no visible effect.
     private const float UnstickMotorTorque = 0.001f;
+    // The engine fades out over this last share of the rev range, so the car settles at the redline without juddering.
+    private const float RevLimiterRange = 0.02f;
+    // Smallest gap between the shift points, as a share of the redline.
+    private const float MinShiftGap = 0.05f;
+
+    /// <summary>Value of <see cref="Gear"/> in reverse.</summary>
+    public const int ReverseGear = -1;
 
     [Header("Wheels")]
     [Tooltip("Visual wheel meshes, in the same order as the wheel colliders.")]
@@ -37,22 +44,47 @@ public class VehicleManager : MonoBehaviour
     [Header("Engine")]
     [Tooltip("Which wheels must be on the ground to drive the car, and which spin up on launch.")]
     [SerializeField] private Drivetrain drivetrain = Drivetrain.RearWheelDrive;
-    [Tooltip("Forward acceleration from a standstill at full throttle, in m/s² (9.8 = 1g). The tyres never spin it away.")]
+    [Tooltip("Forward acceleration in first gear at full throttle and peak torque, in m/s² (9.8 = 1g). Higher gears pull less. The tyres never spin it away.")]
     [SerializeField, Min(0f)] private float launchAcceleration = 14f;
-    [Tooltip("Acceleration multiplier across the speed range. X = current speed / top speed, Y = multiplier.")]
-    [SerializeField] private AnimationCurve accelerationCurve = new AnimationCurve(
-        new Keyframe(0f, 1f),
-        new Keyframe(0.6f, 0.75f),
-        new Keyframe(1f, 0f)
+    [Tooltip("Engine torque across the rev range, in every gear. X = revs (1 = redline), Y = multiplier on the gear's acceleration.")]
+    [SerializeField] private AnimationCurve torqueCurve = new AnimationCurve(
+        new Keyframe(0f, 0.7f),
+        new Keyframe(0.35f, 0.9f),
+        new Keyframe(0.65f, 1f),
+        new Keyframe(1f, 0.8f)
     );
-    [Tooltip("km/h")]
+    [Tooltip("Engine speed at a standstill.")]
+    [SerializeField, Min(0f)] private float idleRpm = 1000f;
+    [Tooltip("Highest engine speed. The engine stops pulling here.")]
+    [SerializeField, Min(1f)] private float redlineRpm = 7500f;
+    [Tooltip("How quickly the engine speed settles at its new value after a shift, per second. Readout only: it doesn't affect the drive.")]
+    [SerializeField, Min(0.1f)] private float rpmResponse = 20f;
+    [Tooltip("Speed at the redline in top gear, in km/h.")]
     [SerializeField, Min(1f)] private float topSpeed = 180f;
-    [Tooltip("Reverse acceleration in m/s².")]
+    [Tooltip("Reverse acceleration at peak torque, in m/s².")]
     [SerializeField, Min(0f)] private float reverseAcceleration = 4f;
-    [Tooltip("km/h")]
+    [Tooltip("Speed at the redline in reverse, in km/h.")]
     [SerializeField, Min(1f)] private float reverseTopSpeed = 30f;
     [Tooltip("Below this speed (km/h), flooring the throttle spins the driven wheels up for a smoky launch. Visual only: it doesn't slow the launch.")]
     [SerializeField, Min(0f)] private float launchWheelspinSpeed = 30f;
+
+    [Header("Gearbox")]
+    [Tooltip("Number of forward gears. They are spread between First Gear Top Speed and Top Speed, so fewer gears = each one lasts longer and reaches a higher speed before shifting.")]
+    [SerializeField, Range(1, 10)] private int gearCount = 4;
+    [Tooltip("Speed at the redline in first gear, in km/h.")]
+    [SerializeField, Min(1f)] private float firstGearTopSpeed = 50f;
+    [Tooltip("How the gears between first and top are spread. 0 = each covers the same range of speed, 1 = low gears are short and high gears long, with the same drop in revs on every upshift.")]
+    [SerializeField, Range(0f, 1f)] private float gearSpacing = 0.5f;
+    [Tooltip("How much pull is lost in higher gears. 1 = realistic (a gear that goes twice as fast pulls half as hard), 0 = every gear pulls as hard as first.")]
+    [SerializeField, Range(0f, 1f)] private float gearTorqueFalloff = 0.9f;
+    [Tooltip("Revs at which the gearbox shifts up, as a share of the redline. It only shifts up on the throttle, so coasting holds the gear.")]
+    [SerializeField, Range(0.5f, 0.98f)] private float upshiftRevs = 0.95f;
+    [Tooltip("The gearbox shifts down as soon as the lower gear would run below these revs, as a share of the redline. Higher = more aggressive. Kept a little below Upshift Revs so it doesn't hunt between gears.")]
+    [SerializeField, Range(0.1f, 0.95f)] private float downshiftRevs = 0.85f;
+    [Tooltip("Seconds without power while shifting up.")]
+    [SerializeField, Min(0f)] private float upshiftTime = 0.15f;
+    [Tooltip("Seconds without power while shifting down.")]
+    [SerializeField, Min(0f)] private float downshiftTime = 0.1f;
 
     [Header("Brakes")]
     [Tooltip("Deceleration at full brake, in m/s² (9.8 = 1g). The wheels never lock.")]
@@ -136,8 +168,15 @@ public class VehicleManager : MonoBehaviour
     public bool IsDrifting { get; private set; }
     /// <summary>Angle between the car's heading and its direction of travel, in degrees.</summary>
     public float SlipAngle { get; private set; }
-    /// <summary>How hard the engine is being driven: 1 = full forward, -1 = full reverse.</summary>
+    /// <summary>How hard the engine is being driven: 1 = full forward, -1 = full reverse. 0 while shifting.</summary>
     public float DriveInput { get; private set; }
+    /// <summary>1 = first gear, or <see cref="ReverseGear"/>. While shifting, the gear being shifted into.</summary>
+    public int Gear { get; private set; } = 1;
+    public int GearCount => gearCount;
+    /// <summary>True while the gearbox is between gears and the engine is disconnected from the wheels.</summary>
+    public bool IsShifting => shiftTimer > 0f;
+    public float EngineRpm { get; private set; }
+    public float RedlineRpm => redlineRpm;
     /// <summary>True while any rear wheelspin smoke is emitting.</summary>
     public bool IsWheelSpinSmoking { get; private set; }
     /// <summary>Raised for every body collision, with the sudden change in the car's speed it caused, in km/h.</summary>
@@ -190,6 +229,8 @@ public class VehicleManager : MonoBehaviour
     private float driftBlend;
     // 0 = no launch wheelspin, 1 = driven wheels spinning at the full launch wheelspin speed.
     private float launchSpin;
+    // Seconds until the current shift finishes.
+    private float shiftTimer;
 
     // Share of all wheels, and of the driven wheels, touching the ground.
     private float gripFraction;
@@ -244,6 +285,7 @@ public class VehicleManager : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        EngineRpm = idleRpm;
         ApplyCenterOfMass();
         SetupWheels();
         ApplySuspension();
@@ -539,23 +581,15 @@ public class VehicleManager : MonoBehaviour
             drive = throttleInput - brakeInput;
             brake = 0f;
         }
-        DriveInput = drive;
 
-        float driveAccel = 0f;
-        if (drive > 0f)
-        {
-            float t = ForwardSpeed / (topSpeed / 3.6f);
-            if (t < 1f) driveAccel = launchAcceleration * accelerationCurve.Evaluate(Mathf.Clamp01(t)) * drive;
-        }
-        else if (drive < 0f)
-        {
-            float t = -ForwardSpeed / (reverseTopSpeed / 3.6f);
-            if (t < 1f) driveAccel = -reverseAcceleration * accelerationCurve.Evaluate(Mathf.Clamp01(t)) * -drive;
-        }
+        UpdateGearbox(drive, dt);
+        DriveInput = IsShifting ? 0f : drive;
 
-        launchSpin = drive > 0f && launchWheelspinSpeed > 0f
-            ? drive * Mathf.Clamp01(1f - ForwardSpeed / (launchWheelspinSpeed / 3.6f))
+        launchSpin = DriveInput > 0f && launchWheelspinSpeed > 0f
+            ? DriveInput * Mathf.Clamp01(1f - ForwardSpeed / (launchWheelspinSpeed / 3.6f))
             : 0f;
+
+        float driveAccel = DriveInput * UpdateEngine(dt);
 
         if (!IsGrounded) return;
 
@@ -572,12 +606,86 @@ public class VehicleManager : MonoBehaviour
         }
         else
         {
-            if (noInput) stopping += coastDeceleration;
+            if (noInput && !IsShifting) stopping += coastDeceleration;
             // Never more than it takes to stop, so the brakes don't push the car backwards.
             accel -= Mathf.Sign(forwardSpeed) * Mathf.Min(stopping * gripFraction, Mathf.Abs(forwardSpeed) / dt);
         }
 
         rb.AddForceAtPosition(groundForward * (accel * rb.mass), tyreForcePoint);
+    }
+
+    private void UpdateGearbox(float drive, float dt)
+    {
+        shiftTimer = Mathf.Max(0f, shiftTimer - dt);
+
+        // Changing direction happens almost at a standstill, so it skips the shift delay to keep pulling away instant.
+        if (drive < 0f)
+        {
+            Gear = ReverseGear;
+            shiftTimer = 0f;
+        }
+        else if (Gear == ReverseGear)
+        {
+            if (drive > 0f || SpeedKmh > reverseSwitchSpeed) Gear = 1;
+        }
+        else if (IsGrounded && !IsShifting)
+        {
+            int target = PickGear(drive);
+            if (target == Gear) return;
+
+            shiftTimer = target > Gear ? upshiftTime : downshiftTime;
+            Gear = target;
+        }
+    }
+
+    // Drives aggressively: runs each gear out to the shift point however light the throttle, holds it when coasting,
+    // and drops down as soon as a lower gear has room to pull, skipping gears if the car has slowed suddenly.
+    private int PickGear(float drive)
+    {
+        int gear = Mathf.Min(Gear, gearCount);
+        float downshift = Mathf.Min(downshiftRevs, upshiftRevs - MinShiftGap);
+        while (gear > 1 && GetRoadRevs(gear - 1) < downshift) gear--;
+        if (gear != Gear) return gear;
+
+        // Off the throttle it only shifts up to keep a downhill run from over-revving the engine.
+        float upshift = drive > 0f ? upshiftRevs : 1f;
+        return gear < gearCount && GetRoadRevs(gear) > upshift ? gear + 1 : gear;
+    }
+
+    // Returns the acceleration the current gear gives at full throttle, in m/s².
+    private float UpdateEngine(float dt)
+    {
+        float gearTopSpeed = GetGearTopSpeed(Gear);
+        float roadRevs = GetRoadRevs(Gear);
+        // Launch wheelspin lets the engine rev above what the car's speed alone would give.
+        float revs = Mathf.Clamp(roadRevs + launchSpin * launchWheelspinSpeed / gearTopSpeed, Mathf.Min(1f, idleRpm / redlineRpm), 1f);
+        EngineRpm = Mathf.Lerp(EngineRpm, revs * redlineRpm, 1f - Mathf.Exp(-rpmResponse * dt));
+
+        float peak = Gear == ReverseGear
+            ? reverseAcceleration
+            : launchAcceleration * Mathf.Pow(GetGearTopSpeed(1) / gearTopSpeed, gearTorqueFalloff);
+        float limiter = Mathf.Clamp01((1f - roadRevs) / RevLimiterRange);
+        return peak * torqueCurve.Evaluate(revs) * limiter;
+    }
+
+    // Engine speed the car's own speed would give in a gear, as a share of the redline.
+    private float GetRoadRevs(int gear)
+    {
+        float speed = gear == ReverseGear ? -SpeedKmh : SpeedKmh;
+        return Mathf.Max(0f, speed) / GetGearTopSpeed(gear);
+    }
+
+    /// <summary>Speed at the redline in a gear, in km/h.</summary>
+    public float GetGearTopSpeed(int gear)
+    {
+        if (gear == ReverseGear) return reverseTopSpeed;
+        if (gearCount <= 1) return topSpeed;
+
+        float t = (gear - 1f) / (gearCount - 1f);
+        float first = Mathf.Min(firstGearTopSpeed, topSpeed);
+        float evenSpeeds = Mathf.Lerp(first, topSpeed, t);
+        float evenRatios = first * Mathf.Pow(topSpeed / first, t);
+        return Mathf.Lerp(evenSpeeds, evenRatios, gearSpacing);
     }
 
     private void ApplySidewaysGrip(float dt)
