@@ -6,11 +6,11 @@
     {
       "name": "Hedge_Flowering_A",
       "texture": "Hedge_Green",
-      "triangles": 552,
+      "triangles": 574,
       "dimensions_blender_xyz": [
-        2.52686,
+        2.51163,
         2.0,
-        2.88675
+        3.03819
       ],
       "length": 2.0,
       "texture_size": 64
@@ -18,11 +18,11 @@
     {
       "name": "Hedge_Flowering_B",
       "texture": "Hedge_Green",
-      "triangles": 552,
+      "triangles": 574,
       "dimensions_blender_xyz": [
-        2.28851,
+        2.28005,
         2.0,
-        2.81191
+        2.91343
       ],
       "length": 2.0,
       "texture_size": 64
@@ -30,11 +30,11 @@
     {
       "name": "Hedge_Flowering_C",
       "texture": "Hedge_Green",
-      "triangles": 552,
+      "triangles": 574,
       "dimensions_blender_xyz": [
-        2.59335,
+        2.45383,
         2.0,
-        2.83541
+        3.00302
       ],
       "length": 2.0,
       "texture_size": 64

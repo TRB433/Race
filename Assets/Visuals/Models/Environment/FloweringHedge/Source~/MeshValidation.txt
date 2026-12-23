@@ -1,1 +1,3 @@
-PASS: equal +/-1m boundary profiles for all A/B/C combinations; no zero-area triangles. Core tile opposing edges have equal texels.
+Hedge_Flowering_A: boundary positions and UVs match +/-Z and every variant; core tile edges are identical; no degenerate faces.
+Hedge_Flowering_B: boundary positions and UVs match +/-Z and every variant; core tile edges are identical; no degenerate faces.
+Hedge_Flowering_C: boundary positions and UVs match +/-Z and every variant; core tile edges are identical; no degenerate faces.

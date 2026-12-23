@@ -122,9 +122,9 @@ def hedge(seed):
     # Asymmetric crowns with broad hummocks and hollows, rather than a clipped box.
     profile=[(-.50,0),(.50,0),(.60,.48),(.66,1.17),(.60,1.83),(.43,2.15),(.12,2.32),(-.25,2.22),(-.56,1.93),(-.63,1.34),(-.57,.64)]
     ys=[-1,-.65,-.25,.25,.65,1]
-    heights={100:[0,.30,.08,.39,.15,0],201:[0,.03,.41,.04,.24,0],302:[0,.38,.19,.04,.31,0]}[seed]
-    widths=[1]+[r.uniform(.94,1.25) for _ in range(4)]+[1]
-    lean=[0]+[r.uniform(-.16,.16) for _ in range(4)]+[0]
+    heights={100:[0,.04,.51,.20,-.08,0],201:[0,.43,.13,-.07,.06,0],302:[0,-.05,.06,.46,.29,0]}[seed]
+    widths=[1]+[r.uniform(.91,1.20) for _ in range(4)]+[1]
+    lean=[0]+[r.uniform(-.23,.23) for _ in range(4)]+[0]
     def params(y):
         y=max(-1,min(1,y))
         for i in range(len(ys)-1):
@@ -133,7 +133,10 @@ def hedge(seed):
                 return tuple(values[i]*(1-t)+values[i+1]*t for values in [heights,widths,lean])
     def surface(x,y,z):
         h,w,l=params(y)
-        return Vector((x*w+l*(z/2.32),y,z+h*(z/2.32)**2))
+        # Local side scalloping and sideways crown lean vanish at both connectors.
+        envelope=math.sin(math.pi*(y+1)/2)**2
+        scallop=.08*envelope*math.sin(z*4.3+seed*.03)
+        return Vector((x*(w+scallop)+l*(z/2.32),y,z+h*(z/2.32)**2))
     rings=[[surface(x,y,z) for x,z in profile] for y in ys]
     for k in range(len(ys)-1):
         for j in range(len(profile)):
@@ -148,7 +151,7 @@ def hedge(seed):
         for side in [-1,1]:
             for zi,z in enumerate([.32,.77,1.22,1.69,2.12]):
                 yy=y if edge else y+rr.uniform(-.10,.10)
-                zz=z+rr.uniform(-.11,.11)
+                zz=z+rr.uniform(-.11,.11) if edge else z+rr.uniform(-.18,.18)
                 xx=side*(.55+rr.uniform(-.04,.15))
                 centre=surface(xx,yy,zz)
                 sx=rr.uniform(.27,.43); sy=rr.uniform(.24,.34); sz=min(zz,rr.uniform(.27,.43))
@@ -164,6 +167,17 @@ def hedge(seed):
             quad(g,c,(sx,0,.11),(0,sy,rr.uniform(-.09,.15)),1)
             quad(g,c,(sx,0,0),(.06,0,sz),1)
             quad(g,c,(0,sy,0),(.10,0,sz),1)
+    # Isolated irregular crowns disrupt the continuous trimmed ridge.
+    for i,y in enumerate([-.47,-.04,.43]):
+        x=r.uniform(-.30,.30); c=surface(x,y,r.uniform(2.13,2.28))
+        for j in range(3):
+            a=j*math.pi/3+r.uniform(-.3,.3)
+            quad(g,c,(r.uniform(.28,.40)*math.cos(a),.25*math.sin(a),r.uniform(-.06,.06)),
+                 (r.uniform(-.08,.08),.025,r.uniform(.29,.40)),1)
+    # Long, asymmetric leafy tails soften the lower side silhouette.
+    for side,y in [(-1,-.47),(1,.38)]:
+        c=surface(side*.75,y,.76)
+        quad(g,c,(0,.23,.08),(side*.14,.04,.49),1)
     # Off-grid bulges break the repeated rows and provide loose side shoots.
     for i in range(8):
         side=-1 if i%2 else 1; y=r.uniform(-.57,.57); z=r.uniform(.58,2.12)
