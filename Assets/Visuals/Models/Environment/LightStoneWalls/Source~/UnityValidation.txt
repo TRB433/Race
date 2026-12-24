@@ -1,0 +1,4 @@
+Unity 6000.6.5f1
+Wall_Limestone_A: 964 triangles, (0.68, 1.40, 2.00); +/-Z connectors match all variants.
+Wall_Limestone_B: 964 triangles, (0.66, 1.40, 2.00); +/-Z connectors match all variants.
+Wall_Limestone_C: 964 triangles, (0.69, 1.40, 2.00); +/-Z connectors match all variants.

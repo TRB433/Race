@@ -1,0 +1,11 @@
+Sign_Slight_Left: 156 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_Slight_Right: 156 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_Hard_Left: 156 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_Hard_Right: 156 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_Hairpin_Left: 156 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_Hairpin_Right: 156 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_NationalSpeedLimit: 216 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_Speed_30: 216 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_Speed_40: 216 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_Speed_50: 216 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_Speed_60: 216 triangles; no degenerate faces; outward front normal; ground pivot.

@@ -1,0 +1,161 @@
+{
+  "front": "Unity +Z",
+  "pivot": "ground centre of post",
+  "face_resolution": 64,
+  "items": [
+    {
+      "name": "Sign_Slight_Left",
+      "kind": "Slight",
+      "direction_or_limit": "Left",
+      "texture": "Signs_Atlas",
+      "texture_size": 256,
+      "face_tile": 0,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89995,
+        0.12273,
+        2.36896
+      ]
+    },
+    {
+      "name": "Sign_Slight_Right",
+      "kind": "Slight",
+      "direction_or_limit": "Right",
+      "texture": "Signs_Atlas",
+      "texture_size": 256,
+      "face_tile": 1,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89992,
+        0.12078,
+        2.3689
+      ]
+    },
+    {
+      "name": "Sign_Hard_Left",
+      "kind": "Hard",
+      "direction_or_limit": "Left",
+      "texture": "Signs_Atlas",
+      "texture_size": 256,
+      "face_tile": 2,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89995,
+        0.12218,
+        2.36894
+      ]
+    },
+    {
+      "name": "Sign_Hard_Right",
+      "kind": "Hard",
+      "direction_or_limit": "Right",
+      "texture": "Signs_Atlas",
+      "texture_size": 256,
+      "face_tile": 3,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89961,
+        0.12096,
+        2.36887
+      ]
+    },
+    {
+      "name": "Sign_Hairpin_Left",
+      "kind": "Hairpin",
+      "direction_or_limit": "Left",
+      "texture": "Signs_Atlas",
+      "texture_size": 256,
+      "face_tile": 4,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89982,
+        0.12043,
+        2.36887
+      ]
+    },
+    {
+      "name": "Sign_Hairpin_Right",
+      "kind": "Hairpin",
+      "direction_or_limit": "Right",
+      "texture": "Signs_Atlas",
+      "texture_size": 256,
+      "face_tile": 5,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89976,
+        0.1221,
+        2.36892
+      ]
+    },
+    {
+      "name": "Sign_NationalSpeedLimit",
+      "kind": "National",
+      "direction_or_limit": "",
+      "texture": "Signs_Atlas",
+      "texture_size": 256,
+      "face_tile": 6,
+      "triangles": 216,
+      "dimensions_blender_xyz": [
+        0.70002,
+        0.12006,
+        2.31999
+      ]
+    },
+    {
+      "name": "Sign_Speed_30",
+      "kind": "Speed",
+      "direction_or_limit": "30",
+      "texture": "Signs_Atlas",
+      "texture_size": 256,
+      "face_tile": 7,
+      "triangles": 216,
+      "dimensions_blender_xyz": [
+        0.69967,
+        0.12068,
+        2.31983
+      ]
+    },
+    {
+      "name": "Sign_Speed_40",
+      "kind": "Speed",
+      "direction_or_limit": "40",
+      "texture": "Signs_Atlas",
+      "texture_size": 256,
+      "face_tile": 8,
+      "triangles": 216,
+      "dimensions_blender_xyz": [
+        0.7,
+        0.12093,
+        2.32
+      ]
+    },
+    {
+      "name": "Sign_Speed_50",
+      "kind": "Speed",
+      "direction_or_limit": "50",
+      "texture": "Signs_Atlas",
+      "texture_size": 256,
+      "face_tile": 9,
+      "triangles": 216,
+      "dimensions_blender_xyz": [
+        0.69994,
+        0.12239,
+        2.31993
+      ]
+    },
+    {
+      "name": "Sign_Speed_60",
+      "kind": "Speed",
+      "direction_or_limit": "60",
+      "texture": "Signs_Atlas",
+      "texture_size": 256,
+      "face_tile": 10,
+      "triangles": 216,
+      "dimensions_blender_xyz": [
+        0.69981,
+        0.12029,
+        2.31994
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "axis": "Unity Z",
+  "pivot": "ground centre",
+  "length_m": 2.0,
+  "items": [
+    {
+      "name": "Wall_Limestone_A",
+      "texture": "Limestone_Atlas",
+      "triangles": 964,
+      "dimensions_blender_xyz": [
+        0.68059,
+        2.0,
+        1.4
+      ],
+      "length": 2.0,
+      "texture_size": 64
+    },
+    {
+      "name": "Wall_Limestone_B",
+      "texture": "Limestone_Atlas",
+      "triangles": 964,
+      "dimensions_blender_xyz": [
+        0.66305,
+        2.0,
+        1.4
+      ],
+      "length": 2.0,
+      "texture_size": 64
+    },
+    {
+      "name": "Wall_Limestone_C",
+      "texture": "Limestone_Atlas",
+      "triangles": 964,
+      "dimensions_blender_xyz": [
+        0.68781,
+        2.0,
+        1.4
+      ],
+      "length": 2.0,
+      "texture_size": 64
+    }
+  ]
+}

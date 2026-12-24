@@ -1,0 +1,3 @@
+Wall_Limestone_A: position and UV seam matches both ends and all same-type variants; no degenerate triangles; positive signed volume.
+Wall_Limestone_B: position and UV seam matches both ends and all same-type variants; no degenerate triangles; positive signed volume.
+Wall_Limestone_C: position and UV seam matches both ends and all same-type variants; no degenerate triangles; positive signed volume.

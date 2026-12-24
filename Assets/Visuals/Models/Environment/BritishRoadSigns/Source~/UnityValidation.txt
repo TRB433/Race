@@ -1,0 +1,12 @@
+Unity 6000.6.5f1
+Sign_Slight_Left: 156 triangles, (0.90, 2.37, 0.12); +Z front; artwork upright and unmirrored; pole collider valid.
+Sign_Slight_Right: 156 triangles, (0.90, 2.37, 0.12); +Z front; artwork upright and unmirrored; pole collider valid.
+Sign_Hard_Left: 156 triangles, (0.90, 2.37, 0.12); +Z front; artwork upright and unmirrored; pole collider valid.
+Sign_Hard_Right: 156 triangles, (0.90, 2.37, 0.12); +Z front; artwork upright and unmirrored; pole collider valid.
+Sign_Hairpin_Left: 156 triangles, (0.90, 2.37, 0.12); +Z front; artwork upright and unmirrored; pole collider valid.
+Sign_Hairpin_Right: 156 triangles, (0.90, 2.37, 0.12); +Z front; artwork upright and unmirrored; pole collider valid.
+Sign_NationalSpeedLimit: 216 triangles, (0.70, 2.32, 0.12); +Z front; artwork upright and unmirrored; pole collider valid.
+Sign_Speed_30: 216 triangles, (0.70, 2.32, 0.12); +Z front; artwork upright and unmirrored; pole collider valid.
+Sign_Speed_40: 216 triangles, (0.70, 2.32, 0.12); +Z front; artwork upright and unmirrored; pole collider valid.
+Sign_Speed_50: 216 triangles, (0.70, 2.32, 0.12); +Z front; artwork upright and unmirrored; pole collider valid.
+Sign_Speed_60: 216 triangles, (0.70, 2.32, 0.12); +Z front; artwork upright and unmirrored; pole collider valid.
