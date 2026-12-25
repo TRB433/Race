@@ -156,6 +156,90 @@
         0.12029,
         2.31994
       ]
+    },
+    {
+      "name": "Sign_SBend_Slight_LeftFirst",
+      "kind": "SBend_Slight",
+      "direction_or_limit": "LeftFirst",
+      "texture": "SBends_Atlas",
+      "texture_size": 256,
+      "face_tile": 0,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89995,
+        0.12273,
+        2.36896
+      ]
+    },
+    {
+      "name": "Sign_SBend_Slight_RightFirst",
+      "kind": "SBend_Slight",
+      "direction_or_limit": "RightFirst",
+      "texture": "SBends_Atlas",
+      "texture_size": 256,
+      "face_tile": 1,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89992,
+        0.12078,
+        2.3689
+      ]
+    },
+    {
+      "name": "Sign_SBend_Hard_LeftFirst",
+      "kind": "SBend_Hard",
+      "direction_or_limit": "LeftFirst",
+      "texture": "SBends_Atlas",
+      "texture_size": 256,
+      "face_tile": 2,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89995,
+        0.12218,
+        2.36894
+      ]
+    },
+    {
+      "name": "Sign_SBend_Hard_RightFirst",
+      "kind": "SBend_Hard",
+      "direction_or_limit": "RightFirst",
+      "texture": "SBends_Atlas",
+      "texture_size": 256,
+      "face_tile": 3,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89961,
+        0.12096,
+        2.36887
+      ]
+    },
+    {
+      "name": "Sign_SBend_Sharp_LeftFirst",
+      "kind": "SBend_Sharp",
+      "direction_or_limit": "LeftFirst",
+      "texture": "SBends_Atlas",
+      "texture_size": 256,
+      "face_tile": 4,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89982,
+        0.12043,
+        2.36887
+      ]
+    },
+    {
+      "name": "Sign_SBend_Sharp_RightFirst",
+      "kind": "SBend_Sharp",
+      "direction_or_limit": "RightFirst",
+      "texture": "SBends_Atlas",
+      "texture_size": 256,
+      "face_tile": 5,
+      "triangles": 156,
+      "dimensions_blender_xyz": [
+        0.89976,
+        0.1221,
+        2.36892
+      ]
     }
   ]
 }

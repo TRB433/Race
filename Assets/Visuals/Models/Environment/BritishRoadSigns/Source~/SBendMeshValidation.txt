@@ -1,0 +1,6 @@
+Sign_SBend_Slight_LeftFirst: 156 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_SBend_Slight_RightFirst: 156 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_SBend_Hard_LeftFirst: 156 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_SBend_Hard_RightFirst: 156 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_SBend_Sharp_LeftFirst: 156 triangles; no degenerate faces; outward front normal; ground pivot.
+Sign_SBend_Sharp_RightFirst: 156 triangles; no degenerate faces; outward front normal; ground pivot.

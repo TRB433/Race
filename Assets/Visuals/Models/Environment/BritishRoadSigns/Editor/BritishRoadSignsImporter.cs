@@ -126,7 +126,7 @@ namespace Race.Art.BritishRoadSigns
             CreateMissingAssets();
             var report = new System.Text.StringBuilder("Unity " + Application.unityVersion + "\n");
             var entries = BritishRoadSignsImporter.Entries;
-            if (entries.Length != 11) throw new InvalidOperationException("Expected 11 road signs.");
+            if (entries.Length != 17) throw new InvalidOperationException("Expected 17 road signs.");
             foreach (var e in entries)
             {
                 var p = AssetDatabase.LoadAssetAtPath<GameObject>(BritishRoadSignsImporter.Root + "/Prefabs/" + e.name + ".prefab");
