@@ -1,0 +1,18 @@
+{
+  "front": "Unity +Z",
+  "pivot": "ground centre",
+  "items": [
+    {
+      "name": "Barn_Timber_Small",
+      "texture": "Barn_Atlas",
+      "texture_size": 64,
+      "triangles": 416,
+      "collision_triangles": 16,
+      "dimensions_blender_xyz": [
+        3.62611,
+        4.64,
+        3.07232
+      ]
+    }
+  ]
+}

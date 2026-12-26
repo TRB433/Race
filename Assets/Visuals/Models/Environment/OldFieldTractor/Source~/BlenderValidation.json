@@ -1,0 +1,12 @@
+{
+  "triangles": 1252,
+  "one_material": true,
+  "valid_uvs": true,
+  "nondegenerate": true,
+  "ground_pivot": true,
+  "dimensions": [
+    2.314000129699707,
+    3.555000066757202,
+    2.355000097591301
+  ]
+}

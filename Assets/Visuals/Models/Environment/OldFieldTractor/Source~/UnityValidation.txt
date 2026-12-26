@@ -1,0 +1,1 @@
+Unity 6000.6.5f1; 1252 triangles; bounds (2.31, 2.36, 3.56); one renderer/material; ground pivot; HDRP texture and collider valid.

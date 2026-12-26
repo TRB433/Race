@@ -1,0 +1,2 @@
+Unity 6000.6.5f1
+Barn_Timber_Small: 416 render triangles, 16 hull triangles; bounds (3.63, 3.07, 4.64); ground pivot; +Z door front; HDRP material and convex collider valid.

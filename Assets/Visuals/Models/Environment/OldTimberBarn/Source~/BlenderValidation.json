@@ -1,0 +1,28 @@
+[
+  {
+    "mesh": "Barn_Timber_Small",
+    "triangles": 416,
+    "dimensions": [
+      3.6261119842529297,
+      4.639999866485596,
+      3.072322288748836
+    ],
+    "ground_pivot": true,
+    "nondegenerate": true,
+    "valid_uvs": true,
+    "convex_closed_hull": false
+  },
+  {
+    "mesh": "OldTimberBarn_Collider",
+    "triangles": 16,
+    "dimensions": [
+      3.200000047683716,
+      4.200000047683716,
+      3.0300003683539387
+    ],
+    "ground_pivot": true,
+    "nondegenerate": true,
+    "valid_uvs": true,
+    "convex_closed_hull": true
+  }
+]
