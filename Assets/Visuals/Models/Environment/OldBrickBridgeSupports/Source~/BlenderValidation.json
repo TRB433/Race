@@ -1,0 +1,38 @@
+[
+  {
+    "name": "BridgePier_Short",
+    "triangles": 812,
+    "dimensions": [
+      1.5523784160614014,
+      1.8135284185409546,
+      3.000000065769747
+    ],
+    "valid_uvs": true,
+    "ground_pivot": true,
+    "nondegenerate": true
+  },
+  {
+    "name": "BridgePier_Tall",
+    "triangles": 1428,
+    "dimensions": [
+      1.6678495407104492,
+      1.9272920489311218,
+      4.199999878102503
+    ],
+    "valid_uvs": true,
+    "ground_pivot": true,
+    "nondegenerate": true
+  },
+  {
+    "name": "BridgeSupport_Wide",
+    "triangles": 1372,
+    "dimensions": [
+      3.701919436454773,
+      1.8186843395233154,
+      3.0000000671898164
+    ],
+    "valid_uvs": true,
+    "ground_pivot": true,
+    "nondegenerate": true
+  }
+]

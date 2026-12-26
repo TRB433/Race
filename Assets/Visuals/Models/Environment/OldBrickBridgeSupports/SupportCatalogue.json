@@ -1,0 +1,46 @@
+{
+  "items": [
+    {
+      "name": "BridgePier_Short",
+      "triangles": 812,
+      "dimensions_blender_xyz": [
+        1.5523784160614014,
+        1.8135286569595337,
+        3.0
+      ],
+      "collider_size": [
+        1.25,
+        3.0,
+        1.5
+      ]
+    },
+    {
+      "name": "BridgePier_Tall",
+      "triangles": 1428,
+      "dimensions_blender_xyz": [
+        1.6678495407104492,
+        1.9272921085357666,
+        4.199999809265137
+      ],
+      "collider_size": [
+        1.35,
+        4.2,
+        1.6
+      ]
+    },
+    {
+      "name": "BridgeSupport_Wide",
+      "triangles": 1372,
+      "dimensions_blender_xyz": [
+        3.7019195556640625,
+        1.8186843395233154,
+        3.0
+      ],
+      "collider_size": [
+        3.4,
+        3.0,
+        1.5
+      ]
+    }
+  ]
+}

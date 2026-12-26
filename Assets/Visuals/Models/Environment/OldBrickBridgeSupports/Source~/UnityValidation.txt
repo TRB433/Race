@@ -1,0 +1,5 @@
+Unity 6000.6.5f1
+BridgePier_Short: 812 triangles; bounds (1.55, 3.00, 1.81); one renderer/material; ground pivot; HDRP texture and collider valid.
+BridgePier_Tall: 1428 triangles; bounds (1.67, 4.20, 1.93); one renderer/material; ground pivot; HDRP texture and collider valid.
+BridgeSupport_Wide: 1372 triangles; bounds (3.70, 3.00, 1.82); one renderer/material; ground pivot; HDRP texture and collider valid.
+
